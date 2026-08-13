@@ -38,38 +38,98 @@
     const bar = document.querySelector(".preloader-heading .load-progress-bar");
     const greeting = document.querySelector(".preloader-heading .greeting-text");
     const count = { val: 0 };
-    // Odometer: only the digits that actually changed are re-rendered, each
-    // one sliding up behind its own mask. Rewriting the whole string every
-    // frame made all three digits flicker together, which reads as noise.
-    let lastDigits = null;
-    const render = function () {
-      const v = Math.round(count.val);
-      if (counter) {
-        const digits = String(v).split("");
-        if (!lastDigits || lastDigits.length !== digits.length) {
-          counter.innerHTML = digits
-            .map(function (d) {
-              return '<span class="odo-d"><i>' + d + "</i></span>";
-            })
-            .join("");
-        } else {
-          const slots = counter.querySelectorAll(".odo-d");
-          digits.forEach(function (d, i) {
-            if (lastDigits[i] === d || !slots[i]) return;
-            const outgoing = slots[i].querySelector("i:not(.in)");
-            const incoming = document.createElement("i");
-            incoming.className = "in";
-            incoming.textContent = d;
-            if (outgoing) outgoing.className = "out";
-            slots[i].appendChild(incoming);
-            window.setTimeout(function () {
-              slots[i].innerHTML = "<i>" + d + "</i>";
-            }, 320);
-          });
+    // The markup ships a literal "0" so the panel is not blank before JS runs;
+    // the slot machinery below owns the contents from here on.
+    if (counter) counter.textContent = "";
+    // Odometer, built as three fixed digit columns.
+    //
+    // Every previous version swapped elements: a digit changed, so the old <i>
+    // was animated out, a new one created and animated in, and a timer settled
+    // the slot afterwards. That is DOM work on the critical path, it steps
+    // once per integer, and the timers raced each other when the number moved
+    // faster than the 320ms settle.
+    //
+    // A strip has none of those problems. Each column holds 0-9 (plus a
+    // repeated 0, so there is always a glyph arriving from below) and the only
+    // thing that ever changes is one transform. The position is the digit's
+    // *fractional* value, so between 41 and 42 the units column is genuinely
+    // mid-travel rather than waiting to jump — which is what reads as smooth.
+    // No allocation, no timers, no reflow: one composited transform per column
+    // per frame.
+    const DIGITS_IN_STRIP = 11; // 0-9 plus the wrap-around 0
+    const SLOT_COUNT = 3; // hundreds, tens, units — 100 is the maximum
+    const strips = [];
+
+    const buildOdometer = function () {
+      if (!counter) return;
+      for (let s = 0; s < SLOT_COUNT; s++) {
+        const slot = document.createElement("span");
+        slot.className = "odo-d";
+        const strip = document.createElement("span");
+        strip.className = "odo-strip";
+        for (let d = 0; d < DIGITS_IN_STRIP; d++) {
+          const glyph = document.createElement("i");
+          glyph.textContent = String(d % 10);
+          strip.appendChild(glyph);
         }
-        lastDigits = digits;
+        slot.appendChild(strip);
+        counter.appendChild(slot);
+        strips.push({ slot: slot, strip: strip, lead: null });
       }
-      if (bar) bar.style.width = count.val + "%";
+    };
+    buildOdometer();
+
+    const renderDigits = function () {
+      if (!strips.length) return;
+      const v = Math.min(100, Math.max(0, count.val));
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        // Place value for this column: 100, 10, 1.
+        const place = Math.pow(10, SLOT_COUNT - 1 - i);
+        // A column sits still on its digit and only carries as the column
+        // below it approaches a wrap — which is what a mechanical odometer
+        // does, and why the tens wheel is not permanently halfway between two
+        // numbers. Reading each column as a plain continuous fraction of the
+        // value instead made 5 display as "015".
+        //
+        // The units column is the exception: its roll window is the whole
+        // step, so it travels continuously and never waits.
+        const digit = Math.floor(v / place) % 10;
+        const frac = (v % place) / place;
+        // The window is one unit wide in absolute terms, so the tens wheel
+        // rolls across 9 -> 10 and the hundreds wheel across 99 -> 100, rather
+        // than drifting for the whole decade. A fixed fractional window looked
+        // right on the tens and started the hundreds rolling at 82.
+        const rollWindow = place === 1 ? 1 : 1 / place;
+        const carry = Math.min(
+          1,
+          Math.max(0, (frac - (1 - rollWindow)) / rollWindow)
+        );
+        // digit + carry runs 0-10; index 10 is the strip's repeated 0, so the
+        // wrap to the next digit is seamless.
+        const pos = digit + carry;
+        strips[i].strip.style.transform =
+          "translate3d(0," + (-pos * (100 / DIGITS_IN_STRIP)).toFixed(4) + "%,0)";
+        // Leading zeros stay visible but recede, so the number never changes
+        // width — a column appearing at 10 and again at 100 would shove the
+        // whole row sideways twice mid-count.
+        const lead = v < place && place > 1;
+        if (lead !== strips[i].lead) {
+          strips[i].lead = lead;
+          strips[i].slot.classList.toggle("is-lead", lead);
+        }
+      }
+    };
+
+    // The bar is driven by transform, not width. Animating width relayouts and
+    // repaints a full-viewport element every frame; a scaleX runs entirely on
+    // the compositor, which is the single biggest smoothness win here.
+    const renderBar = function () {
+      if (bar) bar.style.transform = "scaleX(" + count.val / 100 + ")";
+    };
+
+    const render = function () {
+      renderDigits();
+      renderBar();
     };
 
     // A progress bar that animates on a fixed timer is a claim with nothing
@@ -79,12 +139,13 @@
     // count arrives immediately and the curtain leaves; if the network is
     // slow, the reader watches genuine progress rather than a stage prop.
     const fileEl = document.querySelector("[data-pre-file]");
-    // Budget for the whole intro is ~2.4s. The curtain choreography below
-    // costs about 1.15s of that, so the readable hold is the remainder —
-    // measure the total, not this number, when tuning.
     // Long enough for the count to complete its climb; the counter, not the
-    // clock, is what ends the intro now.
-    const MIN_SHOW = 3200;
+    // clock, is what ends the intro.
+    // The hold plus the 1.66s exit is the whole intro a returning reader sits
+    // through before any content. At 3200 that totalled 4.9s, which is a long
+    // time to withhold a page from someone who has already seen it. 2600 keeps
+    // the count legible while bringing the total to ~4.2s.
+    const MIN_SHOW = 2600;
     const MAX_WAIT = 6000; // only fires if the network genuinely stalls
     // Measured from navigation start, not from DOMContentLoaded. The black
     // curtain is painted with the first frame, so the reader's clock starts
@@ -192,22 +253,48 @@
     // sees a counter that only ever says 100, which looks broken.
     //
     // The target is still the truth and the display never overshoots it; it
-    // just takes its time getting there. Ease 2.2% of the remaining distance
-    // per frame with a 0.16 floor: roughly four seconds from 0 to 100, which
-    // is slow enough that the digits read as counting rather than blurring.
+    // just takes its time getting there.
+    //
+    // The easing is per-second, not per-frame. The old version advanced a
+    // fixed fraction of the remaining gap on every tick, which meant the count
+    // ran at double speed on a 120Hz display and crawled on a device dropping
+    // frames — the intro's length depended on the reader's hardware. Framing it
+    // in elapsed time makes the curve identical everywhere.
+    //
+    // RATE is the fraction of the remaining distance closed per second; FLOOR
+    // is a minimum crawl in units per second, so the number never sits still
+    // while work is happening. Tuned so a warm-cache climb reaches 100 at
+    // ~2.48s — just under MIN_SHOW, so the count finishes and the curtain
+    // leaves on the same beat instead of the number parking at 100 waiting for
+    // the clock. Lower both together to slow the climb down.
+    const RATE = 1.45;
+    const FLOOR = 10.2;
     let raf = null;
     let shown = 0;
+    let lastT = performance.now();
 
-    function pump() {
+    function pump(now) {
+      // Clamp dt so a background tab (or a long GC pause) resuming does not
+      // teleport the counter forward in a single jump.
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now;
+
       const p = realProgress();
       const target = ready ? 100 : p.pct;
 
       const gap = target - shown;
       if (gap > 0) {
-        shown = Math.min(target, shown + Math.max(gap * 0.022, 0.16));
+        // Exponential approach, integrated over dt rather than per frame.
+        const eased = gap * (1 - Math.exp(-RATE * dt));
+        shown = Math.min(target, shown + Math.max(eased, FLOOR * dt));
       }
       count.val = shown;
-      render();
+      // Both are now a single transform each, so they run every frame. The
+      // integer gate that used to sit here existed only because rendering a
+      // digit meant rebuilding it; with strips, updating every frame is what
+      // makes the roll continuous rather than stepped.
+      renderBar();
+      renderDigits();
       if (fileEl && p.file && shown < 99) fileEl.textContent = p.file;
 
       const elapsed = performance.now() - startedAt;
@@ -252,27 +339,45 @@
         opacity: 0,
         duration: 0.3,
       }, "-=0.2")
+      // The whole panel drifts up a touch as its contents leave, so the type
+      // and the curtain read as one object being withdrawn rather than three
+      // things that happen to move at once.
+      .to(".preloader-heading", {
+        y: -26,
+        opacity: 0,
+        duration: 0.42,
+        ease: "power2.in",
+      }, "-=0.34")
       // SVG curve animation — the dark curtain STARTS retracting here.
+      // Both morphs share one ease family and overlap, because the curtain is
+      // a single continuous gesture: power2.inOut on each with a hard cut
+      // between them decelerated to a stop mid-move and set off again, which
+      // is exactly what read as a stutter.
       .to(svg, {
-        duration: 0.26,
+        duration: 0.34,
         attr: { d: curve },
-        ease: "power2.inOut",
-      }, "-=0.12")
+        ease: "power2.in",
+      }, "-=0.24")
       // Flatten SVG — curtain finishes retracting, page fully visible.
       .to(svg, {
-        duration: 0.3,
+        duration: 0.34,
         attr: { d: flat },
-        ease: "power2.inOut",
-      })
+        ease: "power2.out",
+      }, "-=0.08")
       // Slide the preloader curtain up and OFF the page. This is the exact
       // moment the curtain "goes up", so trigger the hero reveal here — the
       // "developer" title and cards rise in as the curtain lifts away, reading
       // as one continuous, in-sync motion. Direct call is reliable; the event
       // is a fallback for any listener.
+      // expo.out rather than power4.inOut: the curtain is already moving by
+      // this point, so easing *in* again added a hesitation right at the
+      // handover to the hero. Leaving on a pure decelerate keeps the momentum
+      // continuous. -105% is all that is needed to clear the viewport; the old
+      // -130% spent a third of the duration travelling off-screen.
       .to(".preloader", {
-        y: "-130%",
-        duration: 0.5,
-        ease: "power4.inOut",
+        y: "-105%",
+        duration: 0.62,
+        ease: "expo.out",
         onStart: function () {
           if (typeof window.__heroReveal === "function") {
             window.__heroReveal();

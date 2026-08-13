@@ -15,6 +15,12 @@
     if (typeof gsap === "undefined") return;
 
     var title = document.querySelector(".banner-three-title");
+    // Split the visible word ONLY. The <h1> also carries a clipped .seo-only
+    // clause naming the role and city, and SplitText counts every character it
+    // is handed — including the ~130 invisible ones, which stretched the title
+    // timeline past 7s and left the portrait waiting on a word that had visibly
+    // finished long before.
+    var titleWord = title ? title.querySelector(".hero-word") || title : null;
     // Animate the portrait image itself, NOT the .banner-three-man wrapper —
     // the wrapper relies on a translateX(-50%) centering transform that GSAP
     // would overwrite, shifting the image sideways.
@@ -55,8 +61,8 @@
     // Split the title into characters (fall back to a whole-word fade if
     // SplitText isn't available for any reason).
     var chars = null;
-    if (title && typeof SplitText !== "undefined") {
-      var split = new SplitText(title, { type: "chars" });
+    if (titleWord && typeof SplitText !== "undefined") {
+      var split = new SplitText(titleWord, { type: "chars" });
       chars = split.chars;
       // Reveal in place on the same line — a small slide from the left, no
       // vertical motion, so letters appear left → right.
@@ -101,6 +107,14 @@
       var LEAD = 0.15;
       if (chars) {
         TITLE_DUR = (chars.length - 1) * CHAR_STAGGER + CHAR_DUR;
+        // The portrait is gated on TITLE_DUR, so a longer word must never be
+        // able to push the reveal into the seconds. Past ~1.2s the cascade
+        // stops reading as one word arriving and starts feeling like a wait.
+        var MAX_TITLE_DUR = 1.2;
+        if (TITLE_DUR > MAX_TITLE_DUR) {
+          CHAR_STAGGER = (MAX_TITLE_DUR - CHAR_DUR) / (chars.length - 1);
+          TITLE_DUR = MAX_TITLE_DUR;
+        }
         tl.to(
           chars,
           {

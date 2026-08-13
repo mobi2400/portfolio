@@ -5844,6 +5844,8 @@ input:focus-visible {
 
 .preloader {
   position: fixed;
+  will-change: transform;
+  backface-visibility: hidden;
   height: 100vh;
   /* Mobile browser chrome makes 100vh taller than the visible area, which
      pushed the bottom row (count + progress bar) below the fold. */
@@ -6471,55 +6473,37 @@ input:focus-visible {
     padding-inline: var(--size-4);
   }
 }
+/* The footer wordmark is one word at display size, so it either fits on a line
+   or it visibly breaks — there is no graceful degradation. It used to be nine
+   fixed pixel sizes keyed to breakpoints, which fails three ways: at any width
+   between two steps the size is tuned for a wider screen; a browser zoom that
+   lands mid-range does the same; and text-only zoom scales the font while
+   leaving the viewport alone, so no width-keyed px value can ever be right.
+   That is how "MOBASSHIR" became "MOBASSHI / R".
+
+   One fluid size fixes all three. Container query units are relative to the
+   wrapper's content box, so the ratio of word width to available width is
+   constant at every viewport size AND every zoom level — if it fits once, it
+   fits always. cqi is also immune to text-only zoom, which a JS-measured px
+   size would not be. nowrap makes any future regression bleed visibly rather
+   than silently re-wrap, and the wrapper clips so it can never introduce a
+   horizontal scrollbar. */
+.footer-three-bottom {
+  container-type: inline-size;
+  overflow: hidden;
+}
 .footer-three-bottom-title {
-  font-size: 395px;
-  line-height: 83%;
+  /* vw first as the fallback for engines without container queries; it is
+     marginally smaller in practice because it ignores container padding. */
+  font-size: clamp(2.4rem, 15vw, 395px);
+  font-size: clamp(2.4rem, 15.5cqi, 395px);
+  line-height: 0.9;
   text-align: center;
-}
-@media screen and (max-width: 1799px) {
-  .footer-three-bottom-title {
-    font-size: 372px;
-  }
-}
-@media screen and (max-width: 1699px) {
-  .footer-three-bottom-title {
-    font-size: 345px;
-  }
-}
-@media screen and (max-width: 1499px) {
-  .footer-three-bottom-title {
-    font-size: 306px;
-  }
-}
-@media screen and (max-width: 1399px) {
-  .footer-three-bottom-title {
-    font-size: 260px;
-  }
-}
-@media screen and (max-width: 1199px) {
-  .footer-three-bottom-title {
-    font-size: 215px;
-  }
-}
-@media screen and (max-width: 991px) {
-  .footer-three-bottom-title {
-    font-size: 164px;
-  }
-}
-@media screen and (max-width: 767px) {
-  .footer-three-bottom-title {
-    font-size: 120px;
-  }
-}
-@media screen and (max-width: 575px) {
-  .footer-three-bottom-title {
-    font-size: 89px;
-  }
-}
-@media screen and (max-width: 424px) {
-  .footer-three-bottom-title {
-    font-size: 78px;
-  }
+  /* Belt and braces: nothing about a single word should ever be breakable. */
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .main-menu > nav > ul > li {
@@ -8443,55 +8427,19 @@ body.tw-magic-cursor #magic-cursor {
     padding-block: 120px 70px;
   }
 }
+/* Same reasoning as the footer wordmark: one fluid size instead of a ten-step
+   pixel ladder, so the word holds its proportion at every viewport width and
+   every zoom level rather than only at the ten widths someone measured. The
+   ratio (21vw) is the one the sub-1399px rule was already using, now applied
+   at all widths. nowrap was always here; it is what kept this word from
+   breaking the way the footer one did. */
 .banner-three-title {
-  font-size: 397px;
-  line-height: 83%;
+  font-size: clamp(3.2rem, 21vw, 397px);
+  line-height: 0.86;
   white-space: nowrap;
-}
-@media screen and (max-width: 1799px) {
-  .banner-three-title {
-    font-size: 370px;
-  }
-}
-@media screen and (max-width: 1699px) {
-  .banner-three-title {
-    font-size: 350px;
-  }
-}
-@media screen and (max-width: 1499px) {
-  .banner-three-title {
-    font-size: 307px;
-  }
-}
-@media screen and (max-width: 1399px) {
-  .banner-three-title {
-    font-size: 260px;
-  }
-}
-@media screen and (max-width: 1199px) {
-  .banner-three-title {
-    font-size: 216px;
-  }
-}
-@media screen and (max-width: 991px) {
-  .banner-three-title {
-    font-size: 166px;
-  }
-}
-@media screen and (max-width: 767px) {
-  .banner-three-title {
-    font-size: 123px;
-  }
-}
-@media screen and (max-width: 575px) {
-  .banner-three-title {
-    font-size: 88px;
-  }
-}
-@media screen and (max-width: 424px) {
-  .banner-three-title {
-    font-size: 78px;
-  }
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 .banner-three-left {
   max-width: 410px;
@@ -9035,8 +8983,11 @@ body.tw-magic-cursor #magic-cursor {
 }
 
 .marquee-two-title {
-  font-size: 165px;
+  /* Scrolls horizontally, so it can never wrap — but a fixed 165px is still
+     oversized on a phone and untouched by zoom. */
+  font-size: clamp(3rem, 11vw, 165px);
   line-height: 95%;
+  white-space: nowrap;
 }
 
 .marquee-three-title.text-stroke {
@@ -9256,53 +9207,16 @@ body.tw-magic-cursor #magic-cursor {
     0 4px 4px 0 rgba(0, 0, 0, 0.25),
     -4px -4px 0 0 rgba(255, 255, 255, 0.25);
 }
+/* The "works" watermark, sized fluidly for the same reason as the two display
+   words above: a ten-step pixel ladder is only correct at the ten widths it was
+   measured at, and is wrong at every zoom level in between. 36vw is the ratio
+   the old ladder settled on at the narrow end of each of its ranges. */
 .portfolio-three-shape-title {
-  font-size: 642px;
-}
-@media screen and (max-width: 1799px) {
-  .portfolio-three-shape-title {
-    font-size: 580px;
-  }
-}
-@media screen and (max-width: 1699px) {
-  .portfolio-three-shape-title {
-    font-size: 555px;
-  }
-}
-@media screen and (max-width: 1499px) {
-  .portfolio-three-shape-title {
-    font-size: 480px;
-  }
-}
-@media screen and (max-width: 1399px) {
-  .portfolio-three-shape-title {
-    font-size: 415px;
-  }
-}
-@media screen and (max-width: 1199px) {
-  .portfolio-three-shape-title {
-    font-size: 340px;
-  }
-}
-@media screen and (max-width: 991px) {
-  .portfolio-three-shape-title {
-    font-size: 265px;
-  }
-}
-@media screen and (max-width: 767px) {
-  .portfolio-three-shape-title {
-    font-size: 200px;
-  }
-}
-@media screen and (max-width: 575px) {
-  .portfolio-three-shape-title {
-    font-size: 146px;
-  }
-}
-@media screen and (max-width: 424px) {
-  .portfolio-three-shape-title {
-    font-size: 130px;
-  }
+  font-size: clamp(6rem, 36vw, 642px);
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
 }
 
 .portfolio-ip-two-wrapper {
@@ -11858,11 +11772,14 @@ button:focus-visible {
 .wcard:nth-of-type(6) {
   margin-block-start: var(--step-6, 420px);
 }
-/* Right-aligned: with the fifth card sitting on the left of the last row,
-   the badge balances the diagonal by closing it on the opposite side. */
+/* Left-aligned, with the orb leading and its note trailing (row-reverse, so
+   the DOM keeps the note first for reading order). Sat on the right before,
+   where it collided with the giant "works" watermark and the back-to-top
+   button. */
 .works-cta {
   width: 100%;
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
   justify-content: flex-end;
   gap: 28px;
@@ -12065,10 +11982,12 @@ button:focus-visible {
 
 @media screen and (max-width: 1199px) {
   /* One column: the diagonal needs two to exist, and stacked cards with a
-     190px gap between them would just look like a mistake. */
-  .wcard,
-  .wcard:nth-of-type(2),
-  .wcard:nth-of-type(3) {
+     190px gap between them would just look like a mistake.
+     :nth-of-type(n) matches every card, so this cannot go stale the way the
+     old list of 2 and 3 did — cards 4 and 6 kept their staircase offset here
+     and, with works-step.js deliberately not setting --step-* below 1200px,
+     fell back to the literal 420px, leaving a blank screen between cards. */
+  .wcard:nth-of-type(n) {
     width: 100%;
     margin-block-start: 0;
   }
@@ -12201,7 +12120,8 @@ button:focus-visible {
   font-size: 0.9rem;
   line-height: 1.5;
   color: rgba(17, 17, 17, 0.5);
-  text-align: end;
+  /* Ragged edge now faces away from the orb, not into it. */
+  text-align: start;
 }
 @media screen and (max-width: 767px) {
   .works-cta {
@@ -13025,11 +12945,17 @@ button:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
-    62vw 62vw at 22% 38%,
-    rgba(48, 96, 207, 0.22),
-    transparent 62%
-  );
+  background:
+    radial-gradient(
+      62vw 62vw at 22% 38%,
+      rgba(48, 96, 207, 0.26),
+      transparent 62%
+    ),
+    radial-gradient(
+      46vw 46vw at 82% 78%,
+      rgba(122, 168, 255, 0.12),
+      transparent 66%
+    );
   opacity: 0;
   animation: preGlow 3.2s ease-out forwards;
 }
@@ -13140,36 +13066,35 @@ button:focus-visible {
   height: 1em;
   line-height: 1;
 }
+/* One digit tall, with the strip of ten scrolling behind it. */
 .odo-d {
   display: inline-block;
-  position: relative;
   overflow: hidden;
   height: 1em;
   line-height: 1;
-  /* The incoming digit is absolutely positioned, so the slot needs a width of
-     its own; without it the two glyphs collapse on top of each other. */
   min-width: 0.62em;
   text-align: center;
+  transition: opacity 0.45s ease;
 }
-.odo-d i {
+/* Leading zeros stay in place so the row never changes width mid-count; they
+   just recede, which also makes the number's magnitude readable at a glance. */
+.odo-d.is-lead {
+  opacity: 0.18;
+}
+/* The only thing JS touches: one transform per column per frame. translate3d
+   keeps each strip on its own compositor layer, so the roll never waits on
+   layout or paint. */
+.odo-strip {
   display: block;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.odo-strip i {
+  display: block;
+  height: 1em;
+  line-height: 1;
   font-style: normal;
-}
-.odo-d i.out {
-  animation: odoOut 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.odo-d i.in {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  animation: odoIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-@keyframes odoOut {
-  to { transform: translateY(-100%); opacity: 0; }
-}
-@keyframes odoIn {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  font-variant-numeric: tabular-nums;
 }
 .preloader .pct {
   font-size: 0.3em;
@@ -13198,21 +13123,40 @@ button:focus-visible {
   grid-row: 4;
   width: 100%;
   min-width: 0;
-  height: 2px;
+  /* 2px read as a hairline artefact rather than a deliberate instrument. */
+  height: 3px;
+  border-radius: 3px;
   margin-block-start: 20px;
   background: rgba(255, 255, 255, 0.12);
   overflow: hidden;
 }
+/* Driven by scaleX from JS, not width — a transform is composited, where a
+   width change relayouts and repaints this element every single frame. */
 .preloader .load-progress-bar {
   display: block;
   height: 100%;
-  width: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
   background: linear-gradient(
     90deg,
     rgba(122, 168, 255, 0.35),
     var(--signal)
   );
   box-shadow: 0 0 18px rgba(122, 168, 255, 0.55);
+}
+/* The bar reads as alive even when real progress is genuinely flat — but as a
+   breathing glow rather than a child element, because anything inside the bar
+   inherits its scaleX and would be squashed to a sliver at low percentages. */
+@media (prefers-reduced-motion: no-preference) {
+  .preloader .load-progress-bar {
+    animation: preBarPulse 1.9s ease-in-out infinite;
+  }
+}
+@keyframes preBarPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(122, 168, 255, 0.45); }
+  50% { box-shadow: 0 0 26px rgba(122, 168, 255, 0.8); }
 }
 @media screen and (max-width: 767px) {
   .pre-role,
@@ -13380,14 +13324,6 @@ button:focus-visible {
   }
 }
 
-/* The display word is the one piece of type that must never wrap or overflow;
-   sized against the viewport rather than a breakpoint ladder. */
-@media screen and (max-width: 1399px) {
-  .banner-three-title {
-    font-size: clamp(3.2rem, 21vw, 16rem);
-    line-height: 0.86;
-  }
-}
 
 
 /* ==========================================================================
@@ -13892,15 +13828,3 @@ button:focus-visible {
   }
 }
 
-/* The footer wordmark is a single word at display size, so at 78px on a 390px
-   screen it broke as "MOBASSHI / R". Sized against the viewport instead, and
-   told never to break mid-word. */
-@media screen and (max-width: 991px) {
-  .footer-three-bottom-title {
-    font-size: clamp(2.4rem, 15.5vw, 9rem) !important;
-    line-height: 0.9;
-    white-space: nowrap;
-    overflow-wrap: normal;
-    word-break: keep-all;
-  }
-}
