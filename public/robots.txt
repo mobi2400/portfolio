@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+
+# Recruiter-facing AI assistants increasingly answer "who should I talk to"
+# from crawled pages, so these are explicitly welcome rather than left to
+# default behaviour.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://mobi2400.xyz/sitemap.xml

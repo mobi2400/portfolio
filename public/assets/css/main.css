@@ -5734,10 +5734,122 @@ input:focus-visible {
 }
 
 /* ================================= preload Css Start =========================== */
+/* ==========================================================================
+   FAQ
+   Native <details>/<summary>, so it works with no JS at all — which matters
+   here, because the answers are the most search-relevant prose on the page and
+   a crawler must be able to read them whether or not the panel is open.
+   ========================================================================== */
+.faq-note {
+  color: rgba(17, 17, 17, 0.6);
+  max-width: 34ch;
+}
+.faq-list {
+  border-top: 1px solid rgba(17, 17, 17, 0.14);
+}
+.faq-item {
+  border-bottom: 1px solid rgba(17, 17, 17, 0.14);
+}
+.faq-q {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(18px, 2.4vw, 26px) 0;
+  cursor: pointer;
+  list-style: none;
+}
+/* Safari still paints its own disclosure triangle without this. */
+.faq-q::-webkit-details-marker {
+  display: none;
+}
+.faq-q-text {
+  font-size: clamp(1.05rem, 2.1vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 0;
+  transition: color 0.2s ease;
+}
+.faq-item[open] .faq-q-text,
+.faq-q:hover .faq-q-text {
+  color: var(--signal);
+}
+/* A plus that becomes a minus, drawn in CSS so there is no icon dependency. */
+.faq-icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-block-start: 6px;
+}
+.faq-icon::before,
+.faq-icon::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faq-icon::after {
+  transform: rotate(90deg);
+}
+.faq-item[open] .faq-icon::after {
+  transform: rotate(0deg);
+}
+.faq-a {
+  padding-block-end: clamp(20px, 2.6vw, 30px);
+  max-width: 68ch;
+}
+.faq-a p {
+  font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+  line-height: 1.65;
+  color: rgba(17, 17, 17, 0.68);
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq-item[open] .faq-a {
+    animation: faqReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes faqReveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media screen and (max-width: 991px) {
+  .faq-note {
+    max-width: none;
+    margin-block-end: 32px;
+  }
+}
+
+/* Text that exists for crawlers and screen readers but not for the layout.
+   Clipped rather than display:none — hidden text is skipped by assistive tech
+   and discounted by search engines, whereas a 1px clip is still real content. */
+.seo-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .preloader {
   position: fixed;
   height: 100vh;
+  /* Mobile browser chrome makes 100vh taller than the visible area, which
+     pushed the bottom row (count + progress bar) below the fold. */
+  height: 100dvh;
   width: 100%;
+  max-width: 100%;
   left: 0;
   top: 0;
   display: flex;
@@ -5751,8 +5863,9 @@ input:focus-visible {
 .preloader svg {
   position: absolute;
   top: 0;
-  width: 100vw;
-  height: 110vh;
+  left: 0;
+  width: 100%;
+  height: 110dvh;
   fill: #111;
   box-shadow: rgba(0, 0, 0, 0.5) 0px 8px 24px;
 }
@@ -5762,80 +5875,14 @@ input:focus-visible {
   box-shadow: rgba(0, 0, 0, 0.5) 0px 8px 24px;
 }
 
+/* The preloader-heading layout (grid, fluid type, staged exit) lives in the
+   PRELOADER section further down. The old absolutely-centred, nowrap version
+   that used to sit here overrode it on specificity and ran off narrow
+   viewports, so it is gone; only the shell and .load-text remain. */
 .preloader .preloader-heading {
   position: absolute;
   inset: 0;
   z-index: 20;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(28px, 6vw, 64px);
-}
-
-.preloader .preloader-heading .greeting-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: clamp(40px, 7vw, 90px);
-  font-weight: 600;
-  color: hsl(var(--white));
-  letter-spacing: 0.01em;
-  font-family: var(--heading-font, var(--body-font));
-  line-height: 1.2;
-  text-align: center;
-  white-space: nowrap;
-  transition: opacity 0.25s ease;
-}
-
-/* Percentage — anchored to the bottom-right */
-.preloader .preloader-heading .preloader-bottom {
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  margin-top: auto;
-}
-
-.preloader .preloader-heading .load-percent {
-  font-size: clamp(64px, 13vw, 150px);
-  font-weight: 700;
-  line-height: 0.85;
-  color: hsl(var(--white));
-  font-family: var(--heading-font, var(--body-font));
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  white-space: nowrap;
-}
-
-.preloader .preloader-heading .load-percent .counter {
-  display: inline-block;
-  min-width: 2.8ch;
-  text-align: right;
-}
-
-.preloader .preloader-heading .load-percent .pct {
-  color: hsl(var(--white));
-  font-size: 0.5em;
-  vertical-align: super;
-  margin-left: 4px;
-}
-
-/* Status bar — full width, pinned along the very bottom edge */
-.preloader .preloader-heading .load-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: hsl(var(--white) / 0.15);
-  overflow: hidden;
-}
-
-.preloader .preloader-heading .load-progress-bar {
-  display: block;
-  height: 100%;
-  width: 0%;
-  background: hsl(var(--white));
 }
 
 .preloader .preloader-heading .load-text {
@@ -12963,7 +13010,9 @@ button:focus-visible {
    ========================================================================== */
 .preloader-heading {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* Four rows, not three: the progress bar is its own row. Sharing row 3 with
+     .preloader-bottom stacked the bar on top of the meta line. */
+  grid-template-rows: auto 1fr auto auto;
   width: 100%;
   height: 100%;
   padding: clamp(28px, 5vh, 64px) clamp(24px, 5vw, 90px);
@@ -13146,8 +13195,9 @@ button:focus-visible {
   padding-block-end: 10px;
 }
 .preloader .load-progress {
-  grid-row: 3;
+  grid-row: 4;
   width: 100%;
+  min-width: 0;
   height: 2px;
   margin-block-start: 20px;
   background: rgba(255, 255, 255, 0.12);
@@ -13627,12 +13677,24 @@ button:focus-visible {
   }
   .pre-file {
     max-width: 100%;
+    min-width: 0;
     font-size: 0.68rem;
   }
   .preloader-bottom {
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
+    width: 100%;
+  }
+  /* The number and the filename share one line; without min-width:0 the
+     nowrap filename refuses to shrink and pushes past the right edge. */
+  .pre-count-wrap {
+    width: 100%;
+    min-width: 0;
+    gap: 12px;
+  }
+  .preloader .greeting-text {
+    max-width: 11ch;
   }
 }
 

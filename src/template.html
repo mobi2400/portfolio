@@ -81,8 +81,7 @@
           >
             <div class="twoffcanvas__logo">
               <a class="logo-1" href="index.html"
-                ><img src="assets/images/logo/logo.png" alt="Mobasshir Shakil Khan logo"
-              /></a>
+                ><img src="assets/images/logo/logo.png" alt="Mobasshir Shakil Khan logo" loading="lazy" decoding="async" /></a>
             </div>
             <div class="tw-offcanvas-2-close d-md-none text-end">
               <button class="tw-offcanvas-2-close-btn tw-offcanvas-2-close-btn">
@@ -319,6 +318,7 @@
                   <li><a href="#debateiq">DebateIQ</a></li>
                   <li><a href="#projects">Work</a></li>
                   <li><a href="#writing">Writing</a></li>
+                  <li><a href="#faq">FAQ</a></li>
                   <li><a href="#contact">Contact</a></li>
                 </ul>
               </nav>
@@ -338,8 +338,7 @@
                   ><img
                     class="tw-transition-3"
                     src="assets/images/icons/header-three-toggle.svg"
-                    alt="toggle"
-                /></span>
+                    alt="" loading="lazy" decoding="async" /></span>
               </button>
             </div>
             <!-- Menu Button End  -->
@@ -385,12 +384,24 @@
                   >
                     <img
                       src="assets/images/shapes/mobasshir-hero.jpg"
-                      alt="Mobasshir Shakil Khan"
+                      loading="eager"
+                      fetchpriority="high"
+                      decoding="async"
+                      alt="Mobasshir Shakil Khan, AI engineer specialising in agentic LLM systems and RAG, based in Bengaluru"
                       class="banner-three-portrait"
                     />
                   </div>
+                  <!-- The visible word is the whole point of the hero, but on
+                       its own it makes the page's only h1 the word "grounded",
+                       which tells a search engine nothing. The hidden clause
+                       carries the name, role and location; screen readers get a
+                       heading that actually names the page. -->
                   <h1 class="banner-three-title tw-mb-30">
-                    grounded
+                    grounded<span class="seo-only"
+                      >: Mobasshir Shakil Khan, AI engineer in Bengaluru
+                      building agentic LLM systems, RAG pipelines and evaluation
+                      harnesses for regulated domains</span
+                    >
                   </h1>
                   <div
                     class="banner-three-wrap d-flex justify-content-between align-items-end position-relative z-1"
@@ -476,8 +487,7 @@
                     >
                       <img
                         src="assets/images/shapes/banner-three-shape.png"
-                        alt="shape"
-                      />
+                        alt="" loading="lazy" decoding="async" />
                       <div class="banner-three-carcel-shape">
                         <div><span></span></div>
                       </div>
@@ -517,8 +527,7 @@
                       <img
                         class="about-portrait-img"
                         src="assets/images/thumbs/mobasshir-about-crop.jpg"
-                        alt="Mobasshir Shakil Khan"
-                      />
+                        alt="Portrait of Mobasshir Shakil Khan, AI engineer for regulated domains" loading="lazy" decoding="async" />
                       <figcaption class="about-portrait-cap">
                         <span class="about-portrait-loc">Bengaluru</span>
                         <span class="about-portrait-role">AI engineer, regulated domains</span>
@@ -619,8 +628,7 @@
             <img
               class="about-three-shape position-absolute start-0 w-100"
               src="assets/images/shapes/about-three-shape.png"
-              alt="shape"
-            />
+              alt="" loading="lazy" decoding="async" />
           </div>
         </section>
         <section id="experience" class="service-three-area bg-black pt-120 tw-pb-15">
@@ -643,12 +651,12 @@
                       <div class="service-three-content d-flex tw-gap-14">
                         <div>
                           <span class="service-three-number text-white tw-text-xl d-inline-flex align-items-center tw-gap-3 lh-1 tw-mt-5 tw-transition-3">01
-                            <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg" alt="arrow" /></span>
+                            <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg" alt="" loading="lazy" decoding="async" /></span>
                         </div>
                         <div>
-                          <h2 class="service-three-title tw-text-15 text-white tw-mb-4">
+                          <h3 class="service-three-title tw-text-15 text-white tw-mb-4">
                             <a href="https://smvitdebsoc.com" target="_blank" rel="noopener noreferrer">SMVIT DebSoc</a>
-                          </h2>
+                          </h3>
                           <p class="experience-role-line text-white tw-text-lg fw-medium tw-mb-4">Tech Head · Dec 2025 — present</p>
                           <p class="experience-proof">
                             <a class="experience-link" href="https://smvitdebsoc.com" target="_blank" rel="noopener noreferrer">smvitdebsoc.com <i class="ph ph-arrow-up-right"></i></a>
@@ -674,12 +682,12 @@
                       <div class="service-three-content d-flex tw-gap-14">
                         <div>
                           <span class="service-three-number text-white tw-text-xl d-inline-flex align-items-center tw-gap-3 lh-1 tw-mt-5 tw-transition-3">02
-                            <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg" alt="arrow" /></span>
+                            <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg" alt="" loading="lazy" decoding="async" /></span>
                         </div>
                         <div>
-                          <h2 class="service-three-title tw-text-15 text-white tw-mb-4">
+                          <h3 class="service-three-title tw-text-15 text-white tw-mb-4">
                             <span>Klaer</span>
-                          </h2>
+                          </h3>
                           <p class="experience-role-line text-white tw-text-lg fw-medium tw-mb-4">Founding Engineer</p>
                           <div class="portfolio-list portfolio-two-list">
                             <ul class="d-flex tw-gap-205 flex-wrap">
@@ -700,12 +708,12 @@
                       <div class="service-three-content d-flex tw-gap-14">
                         <div>
                           <span class="service-three-number text-white tw-text-xl d-inline-flex align-items-center tw-gap-3 lh-1 tw-mt-5 tw-transition-3">03
-                            <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg" alt="arrow" /></span>
+                            <img class="tw-transition-3" src="assets/images/icons/service-three-arrow.svg" alt="" loading="lazy" decoding="async" /></span>
                         </div>
                         <div>
-                          <h2 class="service-three-title tw-text-15 text-white tw-mb-4">
+                          <h3 class="service-three-title tw-text-15 text-white tw-mb-4">
                             <span>Wedsey</span>
-                          </h2>
+                          </h3>
                           <p class="experience-role-line text-white tw-text-lg fw-medium tw-mb-4">Freelance Engineer</p>
                           <div class="portfolio-list portfolio-two-list">
                             <ul class="d-flex tw-gap-205 flex-wrap">
@@ -951,7 +959,7 @@
         </section>
         <section id="projects" class="portfolio-three-area py-120 position-relative z-1" data-works>
           <div class="portfolio-three-shape position-absolute top-0 z-n1">
-            <h3 class="portfolio-three-shape-title">works</h3>
+            <p class="portfolio-three-shape-title mb-0" aria-hidden="true">works</p>
           </div>
           <div class="container tw-container-1800-px">
             <div class="row tw-mb-16">
@@ -1165,10 +1173,10 @@
         <!-- ==================== Marquee start ==================== -->
         <div class="marquee tw-pt-17 bg-black">
           <div class="marquee_left d-flex align-items-center justify-content-between tw-gap-16 overflow-hidden">
-            <div><h2 class="marquee-two-title marquee-three-title text-uppercase text-white">writing <span class="text-white">-</span></h2></div>
-            <div><h2 class="marquee-two-title marquee-three-title text-uppercase text-stroke">writing <span class="text-white">-</span></h2></div>
-            <div><h2 class="marquee-two-title marquee-three-title text-uppercase text-white">writing <span class="text-white">-</span></h2></div>
-            <div><h2 class="marquee-two-title marquee-three-title text-uppercase text-stroke">writing <span class="text-white">-</span></h2></div>
+            <div><p class="marquee-two-title marquee-three-title text-uppercase text-white mb-0" aria-hidden="true">writing <span class="text-white">-</span></p></div>
+            <div><p class="marquee-two-title marquee-three-title text-uppercase text-stroke mb-0" aria-hidden="true">writing <span class="text-white">-</span></p></div>
+            <div><p class="marquee-two-title marquee-three-title text-uppercase text-white mb-0" aria-hidden="true">writing <span class="text-white">-</span></p></div>
+            <div><p class="marquee-two-title marquee-three-title text-uppercase text-stroke mb-0" aria-hidden="true">writing <span class="text-white">-</span></p></div>
           </div>
         </div>
         <!-- ==================== Marquee end ==================== -->
@@ -1391,10 +1399,12 @@
                 <span class="exp-sheen" aria-hidden="true"></span>
                 <h3 class="stack-title">Agentic systems</h3>
                 <ul class="stack-items">
-                  <li>multi-agent orchestration</li>
+                  <li>multi-agent orchestration (AI agents, agentic workflows)</li>
+                  <li>tool calling &amp; function calling</li>
                   <li>deterministic vs LLM lanes</li>
-                  <li>fallback chains</li>
-                  <li>scope guards</li>
+                  <li>fallback chains &amp; graceful degradation</li>
+                  <li>guardrails and scope guards</li>
+                  <li>context engineering, prompt engineering</li>
                   <li>spec-first design</li>
                 </ul>
                 <a class="stack-proof" href="https://github.com/mobi2400/Debating-coach" target="_blank" rel="noopener noreferrer">
@@ -1407,12 +1417,13 @@
                 <span class="exp-sheen" aria-hidden="true"></span>
                 <h3 class="stack-title">Retrieval</h3>
                 <ul class="stack-items">
-                  <li>RAG pipelines</li>
-                  <li>BGE + Qdrant</li>
-                  <li>BM25 hybrid, rank fusion</li>
-                  <li>rerankers</li>
-                  <li>FAISS</li>
-                  <li>local MiniLM embeddings</li>
+                  <li>RAG — retrieval-augmented generation</li>
+                  <li>vector search &amp; vector databases (Qdrant, FAISS)</li>
+                  <li>semantic search, BGE embeddings</li>
+                  <li>hybrid search: BM25 + dense, rank fusion</li>
+                  <li>rerankers, cross-encoders</li>
+                  <li>chunking &amp; grounded citations</li>
+                  <li>local MiniLM sentence-transformer embeddings</li>
                 </ul>
                 <a class="stack-proof" href="https://github.com/SMVIT-Debsoc/debass" target="_blank" rel="noopener noreferrer">
                   <span class="stack-proof-label">seen in</span>
@@ -1424,11 +1435,12 @@
                 <span class="exp-sheen" aria-hidden="true"></span>
                 <h3 class="stack-title">Models</h3>
                 <ul class="stack-items">
-                  <li>Gemini</li>
-                  <li>Llama / Qwen on Groq</li>
-                  <li>OpenRouter</li>
-                  <li>routing by cost tier</li>
+                  <li>Gemini, GPT, Claude via OpenRouter</li>
+                  <li>open-weight LLMs: Llama, Qwen, Mistral on Groq</li>
+                  <li>model routing by cost tier and task</li>
+                  <li>streaming inference, token budgeting</li>
                   <li>rate-limit degradation</li>
+                  <li>structured output / JSON mode</li>
                 </ul>
                 <a class="stack-proof" href="https://github.com/SMVIT-Debsoc/pd-virtual-assistant" target="_blank" rel="noopener noreferrer">
                   <span class="stack-proof-label">seen in</span>
@@ -1440,11 +1452,12 @@
                 <span class="exp-sheen" aria-hidden="true"></span>
                 <h3 class="stack-title">Evaluation</h3>
                 <ul class="stack-items">
-                  <li>eval harnesses</li>
-                  <li>citation-validity benchmarks</li>
-                  <li>recall-gated metrics</li>
-                  <li>adversarial probing</li>
-                  <li>inter-annotator baselines</li>
+                  <li>LLM evaluation &amp; eval harnesses</li>
+                  <li>citation-validity and groundedness benchmarks</li>
+                  <li>hallucination detection, recall-gated metrics</li>
+                  <li>adversarial probing &amp; red-teaming</li>
+                  <li>inter-annotator agreement baselines</li>
+                  <li>regression testing for prompts</li>
                 </ul>
                 <a class="stack-proof" href="https://github.com/SMVIT-Debsoc/debass" target="_blank" rel="noopener noreferrer">
                   <span class="stack-proof-label">seen in</span>
@@ -1456,11 +1469,12 @@
                 <span class="exp-sheen" aria-hidden="true"></span>
                 <h3 class="stack-title">Backend &amp; data</h3>
                 <ul class="stack-items">
-                  <li>FastAPI</li>
-                  <li>Next.js</li>
-                  <li>Postgres + Prisma</li>
-                  <li>Redis sessions</li>
-                  <li>SSE streaming</li>
+                  <li>Python — FastAPI, Pydantic</li>
+                  <li>TypeScript — Next.js, React, Node.js</li>
+                  <li>PostgreSQL + Prisma ORM</li>
+                  <li>Redis caching and sessions</li>
+                  <li>REST APIs, SSE streaming, WebSockets</li>
+                  <li>background jobs &amp; schedulers</li>
                 </ul>
                 <a class="stack-proof" href="https://github.com/SMVIT-Debsoc/debsoc-frontend" target="_blank" rel="noopener noreferrer">
                   <span class="stack-proof-label">seen in</span>
@@ -1472,12 +1486,12 @@
                 <span class="exp-sheen" aria-hidden="true"></span>
                 <h3 class="stack-title">Shipping</h3>
                 <ul class="stack-items">
-                  <li>GitHub Actions CI</li>
-                  <li>Docker</li>
-                  <li>npm + PyPI publishing</li>
-                  <li>git hooks</li>
-                  <li>pytest</li>
-                  <li>Playwright</li>
+                  <li>CI/CD with GitHub Actions</li>
+                  <li>Docker &amp; containerisation</li>
+                  <li>Vercel deployment, observability</li>
+                  <li>open-source publishing: npm + PyPI</li>
+                  <li>git hooks, semantic versioning</li>
+                  <li>testing: pytest, Playwright end-to-end</li>
                 </ul>
                 <a class="stack-proof" href="https://github.com/mobi2400/ShipCheck" target="_blank" rel="noopener noreferrer">
                   <span class="stack-proof-label">seen in</span>
@@ -1489,6 +1503,86 @@
           </div>
         </section>
         <!-- ==================== Skills End ==================== -->
+        <!-- ==================== FAQ Start ==================== -->
+        <!-- Real answers to what people actually arrive asking. It is also the
+             only honest basis for FAQPage schema: markup with no visible
+             counterpart on the page is a spam signal, so these questions are
+             asserted against seo.config.js at build time and the build fails
+             if the two ever drift apart. -->
+        <section id="faq" class="about-three-area py-120 position-relative z-1">
+          <div class="container tw-container-1800-px">
+            <div class="section-rule d-flex align-items-baseline tw-gap-6 tw-mb-16">
+              <span class="section-index font-heading">07</span>
+              <span class="section-eyebrow text-uppercase fw-medium">Questions</span>
+              <span class="section-line" aria-hidden="true"></span>
+            </div>
+            <div class="row">
+              <div class="col-xl-5">
+                <h2 class="about-three-title text-heading tw-text-15 tw-itm-title tw-itm-anim">
+                  The things people ask before they email.
+                </h2>
+                <p class="faq-note tw-text-xl tw-mt-10">
+                  Answered here rather than on a first call, so you can decide
+                  whether the call is worth booking.
+                </p>
+              </div>
+              <div class="col-xl-7">
+                <div class="faq-list">
+                  <details class="faq-item">
+                    <summary class="faq-q">
+                      <h3 class="faq-q-text">What kind of AI engineer are you?</h3>
+                      <span class="faq-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="faq-a"><p>I build applied AI systems — LLM applications, agentic workflows and retrieval-augmented generation (RAG) pipelines — rather than training foundation models from scratch. In practice that means the work sits between machine learning and backend engineering: shipping AI features that hold up in production, with evaluation and guardrails around them. Titles that map to what I do: AI engineer, LLM engineer, generative AI engineer, AI application engineer, machine learning engineer (applied).</p></div>
+                  </details>
+                  <details class="faq-item">
+                    <summary class="faq-q">
+                      <h3 class="faq-q-text">What does "AI for regulated domains" actually mean?</h3>
+                      <span class="faq-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="faq-a"><p>Domains where being confidently wrong is expensive — banking compliance, legal and contract review, anything a regulator can audit. The engineering difference is that a plausible-sounding answer is a failure, not a partial success. So every system I ship has a deterministic floor beneath the model, gates on recall rather than precision where a miss is the costly error, and refuses to assert anything it cannot ground in a citation. This is the work sometimes labelled RegTech, compliance automation, or trustworthy and responsible AI.</p></div>
+                  </details>
+                  <details class="faq-item">
+                    <summary class="faq-q">
+                      <h3 class="faq-q-text">Do you have production RAG and vector search experience?</h3>
+                      <span class="faq-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="faq-a"><p>Yes. I have built retrieval-augmented generation pipelines using Qdrant and FAISS for vector search, BGE and MiniLM sentence-transformer embeddings, hybrid retrieval combining BM25 with dense search and rank fusion, and cross-encoder rerankers on top. DebateIQ runs RAG across four separate stores with model routing and fallback chains. The retrieval code and its benchmarks are public on GitHub.</p></div>
+                  </details>
+                  <details class="faq-item">
+                    <summary class="faq-q">
+                      <h3 class="faq-q-text">How do you evaluate LLM systems and prevent hallucination?</h3>
+                      <span class="faq-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="faq-a"><p>With eval harnesses that run like tests rather than demos. I benchmark citation validity and groundedness, not just latency; I gate on recall where a false negative is the expensive error; I baseline human inter-annotator agreement before trusting a model score at all; and I probe adversarially for the failure mode rather than the happy path. The benchmark suite on DEBASS scores citation validity directly.</p></div>
+                  </details>
+                  <details class="faq-item">
+                    <summary class="faq-q">
+                      <h3 class="faq-q-text">What is your technical stack?</h3>
+                      <span class="faq-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="faq-a"><p>Python with FastAPI and Pydantic on the backend; TypeScript with Next.js, React and Node.js on the front; PostgreSQL with Prisma, and Redis for caching and sessions. Models via Gemini, Groq (Llama and Qwen) and OpenRouter. Qdrant and FAISS for vectors. Docker, GitHub Actions CI/CD and Vercel for shipping, with pytest and Playwright for tests.</p></div>
+                  </details>
+                  <details class="faq-item">
+                    <summary class="faq-q">
+                      <h3 class="faq-q-text">Have you shipped anything people actually use?</h3>
+                      <span class="faq-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="faq-a"><p>Yes — DocsGuard is published on both npm and PyPI and runs at roughly 338 installs a month in other developers’ terminals. The site and tournament software for SMVIT DebSoc run live in production, where a live round cannot wait for a staging environment. Every project on this site links to its own repository so the claim is checkable rather than asserted.</p></div>
+                  </details>
+                  <details class="faq-item">
+                    <summary class="faq-q">
+                      <h3 class="faq-q-text">Are you available for hire, and do you work remotely?</h3>
+                      <span class="faq-icon" aria-hidden="true"></span>
+                    </summary>
+                    <div class="faq-a"><p>Yes — I am open to AI engineering roles, full-time or contract, remote or based in Bengaluru (Bangalore), Karnataka, India. The fastest way to reach me is email at mobasshirkhan9931@gmail.com, or through LinkedIn and GitHub.</p></div>
+                  </details>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- ==================== FAQ End ==================== -->
         <section
           id="contact"
           class="footer-three-area pt-120 tw-pb-10 position-relative z-1"
@@ -1537,8 +1631,7 @@
                       <img
                         class="tw-rounded-lg w-100"
                         src="assets/images/thumbs/mobasshir-about-crop.jpg"
-                        alt="Mobasshir Shakil Khan"
-                      />
+                        alt="Portrait of Mobasshir Shakil Khan, AI engineer for regulated domains" loading="lazy" decoding="async" />
                     </div>
                     <div
                       class="footer-three-top-content d-flex justify-content-between flex-column"
@@ -1752,8 +1845,7 @@
             <img
               class="position-absolute top-0 start-0 z-n1"
               src="assets/images/shapes/footer-three-bg-shape.png"
-              alt="shape"
-            />
+              alt="" loading="lazy" decoding="async" />
           </div>
         </section>
       </div>

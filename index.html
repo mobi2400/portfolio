@@ -4,15 +4,112 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mobasshir Shakil Khan — AI for regulated domains</title>
-    <meta name="description" content="I build AI that has to survive cross-examination. Competitive debater, AI engineer for regulated domains. Published developer tools on npm and PyPI." />
+
+    <!-- Primary. Title leads with the name, then the role and the two stack
+         terms a recruiter actually types, then the city. ~60 chars of it
+         survives in a Google result, so nothing load-bearing sits past that. -->
+    <title>Mobasshir Shakil Khan — AI Engineer | RAG, LLM Agents | Bengaluru</title>
+    <meta
+      name="description"
+      content="AI engineer / LLM engineer in Bengaluru (Bangalore), India. I build agentic AI systems, retrieval-augmented generation (RAG) pipelines, vector search and LLM evaluation for regulated domains. Python, FastAPI, Next.js, Qdrant, Docker. Developer tools published on npm and PyPI, 338 installs a month. Available for remote or on-site roles."
+    />
+    <meta
+      name="keywords"
+      content="AI engineer, LLM engineer, generative AI engineer, gen AI engineer, machine learning engineer, applied AI engineer, AI application engineer, RAG engineer, agentic AI, AI agents, autonomous agents, retrieval augmented generation, vector search, vector database, semantic search, Qdrant, FAISS, embeddings, rerankers, hybrid search, LLM evaluation, hallucination, guardrails, prompt engineering, context engineering, Python developer, FastAPI, TypeScript, Next.js, React, Node.js, PostgreSQL, Prisma, Redis, Docker, GitHub Actions, CI/CD, hire AI engineer Bengaluru, AI engineer Bangalore, AI engineer India, remote AI engineer, AI engineer portfolio, Mobasshir Shakil Khan, Md Mobasshir Shakil Khan, mobi2400"
+    />
+    <meta name="author" content="Mobasshir Shakil Khan" />
+    <link rel="canonical" href="https://mobi2400.xyz/" />
+
+    <!-- Indexing. max-image-preview:large is what turns a Google result into a
+         card with the portrait instead of a bare blue link. -->
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
+    />
+    <meta name="googlebot" content="index, follow" />
+
+    <!-- Open Graph: what LinkedIn, Slack and WhatsApp render when the link is
+         shared — which, for a portfolio, is most of how it gets seen. -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Mobasshir Shakil Khan" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://mobi2400.xyz/" />
+    <meta
+      property="og:title"
+      content="Mobasshir Shakil Khan — AI Engineer | RAG, LLM Agents | Bengaluru"
+    />
+    <meta
+      property="og:description"
+      content="I build AI that survives cross-examination. Agentic systems, retrieval and evaluation for regulated domains — with a deterministic floor under every model call."
+    />
+    <meta
+      property="og:image"
+      content="https://mobi2400.xyz/assets/images/shapes/mobasshir-hero.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="Mobasshir Shakil Khan, AI engineer based in Bengaluru"
+    />
+    <meta property="profile:first_name" content="Mobasshir" />
+    <meta property="profile:last_name" content="Shakil Khan" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@mobi2400" />
+    <meta name="twitter:creator" content="@mobi2400" />
+    <meta
+      name="twitter:title"
+      content="Mobasshir Shakil Khan — AI Engineer | RAG, LLM Agents"
+    />
+    <meta
+      name="twitter:description"
+      content="I build AI that survives cross-examination. Agentic systems, retrieval and evaluation for regulated domains."
+    />
+    <meta
+      name="twitter:image"
+      content="https://mobi2400.xyz/assets/images/shapes/mobasshir-hero.jpg"
+    />
+
+    <meta name="theme-color" content="#111111" />
     <link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/assets/images/logo/logo.png" />
+
+    <!-- The webfonts were being pulled by an @import inside main.css, which
+         means the browser cannot even discover them until main.css has fully
+         downloaded and parsed — a serial request chain straight through the
+         LCP. Requesting them here in parallel is the single cheapest Core Web
+         Vitals win on the page, and CWV is a ranking input. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Phudu:wght@300..900&display=swap"
+    />
+    <!-- The hero portrait is the LCP element on almost every viewport. -->
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/images/shapes/mobasshir-hero.jpg"
+      fetchpriority="high"
+    />
+
     <!-- Vendor CSS (from the ported template) -->
     <link rel="stylesheet" href="/assets/css/bootstrap.min.css" />
     <link rel="stylesheet" href="/assets/css/swiper-bundle.css" />
     <link rel="stylesheet" href="/assets/css/magnific-popup.css" />
     <link rel="stylesheet" href="/assets/css/aos.css" />
-    <link rel="stylesheet" href="/assets/css/main.css?v=70" />
+    <link rel="stylesheet" href="/assets/css/main.css?v=71" />
+    <!-- The markup is now inlined at build time, which means the preloader is
+         in the DOM before any script runs. Its exit animation is JS-driven, so
+         without JS it would sit over the content permanently — hiding from a
+         reader exactly what the prerender exists to expose. -->
+    <noscript>
+      <style>
+        .preloader,
+        #magic-cursor {
+          display: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body class="tw-magic-cursor">
     <div id="root"></div>
