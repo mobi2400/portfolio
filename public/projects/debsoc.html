@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SMVIT DebSoc — Mobasshir Shakil Khan</title>
+<meta name="description" content="The software my debating society actually runs on. It decides who debates whom, and it checks its own work before a human signs it off." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><a class="btn solid" href="https://www.smvitdebsoc.com" target="_blank" rel="noopener noreferrer">Open the live site</a></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">In production - used every week</div>
+  <h1>SMVIT DebSoc</h1>
+  <p class="plain">The software my debating society actually runs on. It decides who debates whom, and it checks its own work before a human signs it off.</p>
+  <div class="tags"><span class="tag live">Live</span><span class="tag">477 commits</span><span class="tag">Eval harness</span><span class="tag">Human review gate</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>Every week a debating society has to answer an annoying question: who debates whom, in which position, judged by whom? Do it badly and the same two people meet for the fourth time, a beginner gets thrown against the national team, and nobody improves.</p><p>Most clubs do it by hand on a whiteboard. I built a pairing engine instead. It knows the history, weighs a stack of metrics, generates candidate arrangements, scores them, and proposes one.</p><p>The part I care about most is what happens next. The proposal is not applied. A human reviews it. And a separate evaluation harness exists purely to judge whether the engine is getting better or just getting different.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Click any stage to read what it does, or press the button to walk the whole thing.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">The pairing engine generates proposals. The eval harness judges them.</p>
+    <p>A probabilistic engine that tunes itself has an obvious failure mode: you change a weight, the output changes, and you have no idea whether it got better. It feels better. That's not the same thing.</p><p>So the engine and its judge are separate systems. The harness replays fixed historical sessions and reports whether a change actually reduced repetition and improved room balance, or merely moved things around. And the whole thing is written down in the docs as a rule: <em>the engine should generate strong proposals, not act as an unquestionable black box.</em></p><p>Press <strong>Show the eval harness</strong> and step through again to see which stages it holds fixed.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>477</b><span>commits in the repo</span></div><div class="fact"><b>203</b><span>of them mine</span></div><div class="fact"><b>19</b><span>API surfaces</span></div><div class="fact"><b>18</b><span>architecture docs</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">Next.js</span><span class="chip">PostgreSQL</span><span class="chip">Prisma</span><span class="chip">Redis</span><span class="chip">WebSockets</span><span class="chip">NextAuth</span><span class="chip">Vercel</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/debateiq.html">&#8592; DebateIQ</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/regulated-ai.html">Regulated AI, banking &#8594;</a>
+</div>
+
+<script>window.DEMO = {"steps": [{"short": "Attendance", "title": "Who's actually here", "lane": "det", "text": "The engine starts from the people marked present tonight, not from the full member list. Each gets a role: speaker, or adjudicator.", "ms": 1100, "io": {"in": "tonight", "out": "18 present, 4 judging"}, "add": {"gate": 0}, "log": ["The engine starts from the people marked present tonight, not from the full member list", "tonight  ->  18 present, 4 judging"]}, {"short": "History", "title": "Load the history", "lane": "det", "text": "Pulls every past pairing, position and result for these people. Who has spoken where, who has already faced whom, who has never adjudicated.", "onFail": {"text": "The harness replays this same fixed input every time, so any change in output is caused by the engine, never by the data shifting underneath it.", "hard": false, "log": ["edge case: The harness replays this same fixed input every time, so any change in..."]}, "ms": 1200, "io": {"in": "18 people", "out": "past pairings loaded"}, "log": ["Pulls every past pairing, position and result for these people", "18 people  ->  past pairings loaded"]}, {"short": "Metrics", "title": "Compute metrics", "lane": "det", "text": "Turns that history into numbers: repetition, position balance, room strength spread, development need. Broad metrics are trusted first; specific ones earn trust as observations pile up.", "onFail": {"text": "The harness recomputes metrics on the frozen set so a formula change can be measured in isolation.", "hard": false, "log": ["edge case: The harness recomputes metrics on the frozen set so a formula change c..."]}, "ms": 1300, "io": {"in": "history", "out": "repetition, balance, need"}, "log": ["Turns that history into numbers: repetition, position balance, room strength spread,", "history  ->  repetition, balance, need"]}, {"short": "Candidates", "title": "Build valid arrangements", "lane": "det", "text": "Generates arrangements that satisfy the hard rules. Anything invalid never reaches scoring at all.", "ms": 1400, "io": {"in": "constraints", "out": "312 valid arrangements"}, "log": ["invalid arrangements never reach scoring"], "add": {"cand": 312}}, {"short": "Score", "title": "Score the candidates", "lane": "det", "text": "Each arrangement gets a weighted score. The weights differ by session intent: a DEVELOPMENT night optimises differently from a COMPETITIVE one.", "onFail": {"text": "The harness asks the question that matters: is DEVELOPMENT actually more developmental than COMPETITIVE, or does it just score differently?", "hard": false, "log": ["edge case: The harness asks the question that matters: is DEVELOPMENT actually mo..."]}, "ms": 1400, "io": {"in": "312 arrangements", "out": "weighted scores"}, "log": ["Each arrangement gets a weighted score", "312 arrangements  ->  weighted scores"]}, {"short": "Pick", "title": "Pick probabilistically", "lane": "llm", "text": "It does not always take the top score. It samples from the top band, so the same room composition doesn't calcify week after week.", "ms": 1200, "io": {"in": "top band", "out": "1 proposal"}, "log": ["sampled from the top band, not the single maximum", "so the same rooms do not calcify week to week"]}, {"short": "Review", "title": "Human review gate", "lane": "det", "text": "The proposal goes to a cabinet member or the president. They can accept it or override it. Nothing is published automatically, ever.", "onFail": {"text": "Every override is stored. Repeated overrides in the same situation are evidence the engine is wrong, and they feed the tuning window.", "hard": false, "log": ["edge case: Every override is stored. Repeated overrides in the same situation are..."]}, "ms": 1400, "io": {"in": "proposal", "out": "awaiting a human"}, "log": ["nothing publishes automatically, ever"], "add": {"gate": 1}}, {"short": "Publish", "title": "Publish", "lane": "det", "text": "The approved draw goes live over websockets. Everyone sees their room, position and judge at the same moment.", "ms": 1100, "io": {"in": "approved draw", "out": "live over websockets"}, "log": ["The approved draw goes live over websockets", "approved draw  ->  live over websockets"]}, {"short": "Learn", "title": "Score and learn", "lane": "det", "text": "Post-session results and reviewer feedback flow back in, so next week's proposal is built on more evidence than this week's.", "onFail": {"text": "Before any tuning ships, the harness re-runs the frozen sessions and reports whether repetition dropped and balance improved. If it can't show that, the change doesn't ship.", "hard": false, "log": ["edge case: Before any tuning ships, the harness re-runs the frozen sessions and r..."]}, "ms": 1200, "io": {"in": "results + overrides", "out": "next week's evidence"}, "log": ["Post-session results and reviewer feedback flow back in, so next week's proposal is built on", "results + overrides  ->  next week's evidence"]}], "runLabel": "Generate a pairing", "failOnLabel": "Show the eval harness", "failOffLabel": "Back to normal run", "meters": [{"key": "cand", "label": "arrangements scored"}, {"key": "gate", "label": "human gates"}], "title": "Generate a pairing"};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>

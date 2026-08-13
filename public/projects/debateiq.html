@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DebateIQ — Mobasshir Shakil Khan</title>
+<meta name="description" content="An AI that reads the world's news every morning, builds the argument both ways, and coaches me before I ever walk into a debate round." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><a class="btn" href="https://github.com/mobi2400/Debating-coach" target="_blank" rel="noopener noreferrer">View the code</a></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Agent system - live every morning</div>
+  <h1>DebateIQ</h1>
+  <p class="plain">An AI that reads the world's news every morning, builds the argument both ways, and coaches me before I ever walk into a debate round.</p>
+  <div class="tags"><span class="tag">14 agents</span><span class="tag live">Runs daily at 08:00 IST</span><span class="tag">No database</span><span class="tag">Forked by strangers</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>Competitive debating has a brutal input problem. You get a motion, you get fifteen minutes, and you're expected to already know how carbon markets work, or what the RBI did last month, or why a particular treaty is contested. Nobody has time to read everything.</p><p>So I built something that reads it for me. Every weekday at 8am it picks a topic, researches it across four sources, drafts a realistic motion, builds arguments for <strong>both</strong> sides, then coaches me on framing and rebuttal. At night it quizzes me on what it taught me. On Sunday it throws away the news and keeps only the concepts worth remembering.</p><p>It costs nothing to run. There's no server and no database. State lives in a JSON file and a GitHub Actions cache, and the whole thing is scheduled by a cron job.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Click any stage to read what it does, or press the button to walk the whole thing.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">Every agent is labelled: deterministic lane, or LLM lane.</p>
+    <p>Free-tier model quotas run out. That is not an edge case, it's Tuesday. So every agent in this pipeline declares which lane it runs in, and every LLM agent has a fallback that still returns something usable.</p><p>Press <strong>Hit the rate limit</strong> above and step through it again. Nothing crashes. The digest gets thinner and says so. A pipeline that degrades honestly is worth more than one that's brilliant until the moment it isn't.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>14</b><span>agents in the pipeline</span></div><div class="fact"><b>4</b><span>research sources</span></div><div class="fact"><b>3</b><span>domains others forked it into</span></div><div class="fact"><b>0</b><span>database rows</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">LangGraph</span><span class="chip">Groq (Llama, Qwen)</span><span class="chip">Google Gemini</span><span class="chip">FAISS</span><span class="chip">Tavily</span><span class="chip">python-telegram-bot</span><span class="chip">GitHub Actions cron</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/dockgate.html">&#8592; dockgate</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/debsoc.html">SMVIT DebSoc &#8594;</a>
+</div>
+
+<script>window.DEMO = {"steps": [{"short": "Pick topic", "title": "Topic selection", "lane": "det", "text": "Chooses today's subject from a rotation, weighted so no theme repeats too soon. Pure logic, no model involved.", "ms": 1100, "io": {"in": "cron 08:00 IST", "out": "domain: tech policy"}, "log": ["github actions cron fired", "no server, no database"], "add": {"ag": 1}}, {"short": "Teach first", "title": "Topic foundation", "lane": "llm", "text": "Before any article gets read, this agent teaches the subject: the frameworks, the vocabulary, the background you need for the news to even make sense.", "onFail": {"text": "Falls back to the cached concept notes for this topic. Shallower than a fresh explanation, but the run keeps going.", "hard": false, "log": ["edge case: Falls back to the cached concept notes for this topic. Shallower than..."]}, "ms": 1200, "io": {"in": "domain", "out": "primer written"}, "add": {"ag": 1}, "log": ["Before any article gets read, this agent teaches the subject: the frameworks, the vocabulary,", "domain  ->  primer written"]}, {"short": "Mine motions", "title": "Motion mining", "lane": "det", "text": "Pulls real motions on this topic from cached tournament sources and debatedata.io, then falls back to generated templates if nothing matches.", "ms": 1300, "io": {"in": "RSS + Tavily", "out": "27 candidate motions"}, "add": {"ag": 1, "src": 9}, "log": ["Pulls real motions on this topic from cached tournament sources and debatedata.io, then falls", "RSS + Tavily  ->  27 candidate motions"]}, {"short": "Draft motion", "title": "Motion drafting", "lane": "llm", "text": "Writes a live-case motion, picks the motion type probabilistically, and spells out what each side actually has to prove to win it.", "onFail": {"text": "Serves a template motion of the same type instead. Less topical, still debatable.", "hard": false, "log": ["edge case: Serves a template motion of the same type instead. Less topical, still..."]}, "ms": 1300, "io": {"in": "27 candidates", "out": "THW ban political ads online"}, "add": {"ag": 1}, "log": ["Writes a live-case motion, picks the motion type probabilistically, and spells out what each", "27 candidates  ->  THW ban political ads online"]}, {"short": "Research", "title": "Research agent", "lane": "det", "text": "Fetches articles from RSS feeds, Tavily, Wikipedia and DuckDuckGo. Four independent sources, so one being down doesn't end the run.", "ms": 1500, "io": {"in": "motion", "out": "41 passages"}, "log": ["querying RSS, Tavily, Wikipedia, local PDFs", "41 passages retrieved across 4 stores"], "add": {"ag": 2, "src": 14}}, {"short": "RAG", "title": "Retrieval enrichment", "lane": "det", "text": "Searches my own PDFs, theory material and past digests with FAISS, and pulls the relevant bits into context alongside the fresh articles.", "ms": 1500, "io": {"in": "41 passages", "out": "top 12, FAISS"}, "log": ["FAISS index over 4 stores", "reranked by relevance to the burden"], "add": {"ag": 1, "src": 12}}, {"short": "Filter + rank", "title": "Filter and rank", "lane": "llm", "text": "Fast cheap models throw out the weak sources and rank what's left by how useful it actually is in a round.", "onFail": {"text": "Keeps the sources in retrieval-score order without re-ranking. Slightly noisier, still usable.", "hard": false, "log": ["edge case: Keeps the sources in retrieval-score order without re-ranking. Slightl..."]}, "ms": 1300, "io": {"in": "top 12", "out": "6 usable"}, "add": {"ag": 1}, "log": ["Fast cheap models throw out the weak sources and rank what's left by how useful it actually is", "top 12  ->  6 usable"]}, {"short": "Argue", "title": "Argument generation", "lane": "llm", "text": "Generates substantive argument seeds for and against, tied to the motion's burdens rather than floating free.", "onFail": {"text": "Emits the stored argument skeletons for this motion family. Generic, but never empty.", "hard": false, "log": ["edge case: Emits the stored argument skeletons for this motion family. Generic, b..."]}, "ms": 1600, "io": {"in": "6 passages", "out": "prop + opp cases"}, "log": ["building both benches so neither side is rehearsed alone"], "add": {"ag": 2}}, {"short": "Coach", "title": "Coaching agent", "lane": "llm", "text": "The best model on the roster. Expands the seeds into framing, mechanisms, clash points, rebuttal drills and notes aimed at the judge.", "onFail": {"text": "Returns the arguments without the coaching layer, and marks the digest as degraded so I know what I'm reading.", "hard": false, "log": ["edge case: Returns the arguments without the coaching layer, and marks the digest..."]}, "ms": 1400, "io": {"in": "both cases", "out": "clash map + burdens"}, "add": {"ag": 2}, "log": ["The best model on the roster", "both cases  ->  clash map + burdens"]}, {"short": "Format", "title": "Format the digest", "lane": "det", "text": "Assembles motion, burdens, arguments, coach notes, rebuttals, vocabulary and recall prompts into one structured digest.", "ms": 1100, "io": {"in": "digest", "out": "markdown + JSON"}, "add": {"ag": 1}, "log": ["Assembles motion, burdens, arguments, coach notes, rebuttals, vocabulary and recall prompts", "digest  ->  markdown + JSON"]}, {"short": "Deliver", "title": "Telegram delivery", "lane": "det", "text": "Splits the digest by section and sends it as readable messages rather than one wall of text. The same digest is published to my debating society's site.", "ms": 1200, "io": {"in": "digest.json", "out": "posted to the society site"}, "log": ["committed to the actions cache", "piped into smvitdebsoc.com", "total spend this run: 0"], "add": {"ag": 1, "cost": 0}}], "runLabel": "Run the morning job", "failOnLabel": "Hit the rate limit", "failOffLabel": "Restore the quota", "meters": [{"key": "ag", "label": "agents run"}, {"key": "src", "label": "sources cited"}, {"key": "cost", "label": "rupees spent"}], "title": "Run the morning job"};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>

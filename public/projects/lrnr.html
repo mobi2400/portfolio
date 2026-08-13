@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LRNR — Mobasshir Shakil Khan</title>
+<meta name="description" content="A private tutor that interviews you, builds you a real course from cited sources, teaches it, and then interrogates you to find out whether you actually understood any of it." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><a class="btn" href="https://github.com/mobi2400/BLA-BLA" target="_blank" rel="noopener noreferrer">View the code</a></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Learning system - eight agents</div>
+  <h1>LRNR</h1>
+  <p class="plain">A private tutor that interviews you, builds you a real course from cited sources, teaches it, and then interrogates you to find out whether you actually understood any of it.</p>
+  <div class="tags"><span class="tag">8 agents</span><span class="tag">185 tests green</span><span class="tag">Cited research</span><span class="tag">Deterministic floor</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>Anyone can generate a study plan now. That's the commoditised half. The part nobody does well is telling you, honestly, that you don't understand something you think you understand.</p><p>LRNR starts with an adaptive interview to work out what you actually know. Then it researches your topic from real fetched sources, with citations constrained to those sources, designs a session path, and teaches it one day at a time.</p><p>The agent I care about most is the evaluation one: it probes, and it presses when your answer is thin. Content is abundant and free. Honest verdicts are scarce.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Click any stage to read what it does, or press the button to walk the whole thing.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">Every agent keeps a deterministic fallback, gated on test mode and on any model error.</p>
+    <p>Free-tier model quotas made this concrete fast. The pipeline makes ten to fifteen model calls per run, and free tiers rate-limit long before that. Early on, agents quietly degraded to templated output while still returning a successful-looking response. That is the worst possible failure: silent.</p><p>So every agent got a declared deterministic fallback, and the model layer had to report degradation rather than hide it. The test suite runs the entire pipeline offline with no network at all, which is only possible because those fallbacks exist.</p><p>Press <strong>Kill the model</strong> above and step through. Nothing crashes, nothing lies, and the evaluation agent refuses to issue a verdict it can't ground.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>8</b><span>agents</span></div><div class="fact"><b>185</b><span>tests green</span></div><div class="fact"><b>113</b><span>source files</span></div><div class="fact"><b>7</b><span>UI pages shipped</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">Next.js 15</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Drizzle + Postgres</span><span class="chip">Redis</span><span class="chip">Gemini</span><span class="chip">Vitest</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/regulated-ai.html">&#8592; Regulated AI, banking</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/codelogs.html">CodeLogs &#8594;</a>
+</div>
+
+<script>window.DEMO = {"steps": [{"short": "Interview", "title": "Architect: the interview", "lane": "llm", "text": "An adaptive conversation, capped at five turns, that works out your goal, your real starting point and your weak areas.", "onFail": {"text": "Falls back to a deterministic questionnaire. Blunter, but you still end up with a usable profile and the run continues.", "hard": false, "log": ["edge case: Falls back to a deterministic questionnaire. Blunter, but you still en..."]}, "ms": 1300, "io": {"in": "learner goal", "out": "skill gaps ranked"}, "add": {"ag": 1}, "log": ["An adaptive conversation, capped at five turns, that works out your goal, your real starting", "learner goal  ->  skill gaps ranked"]}, {"short": "Research", "title": "Cartographer: grounded research", "lane": "llm", "text": "Fetches real sources and synthesises a knowledge document from them, with every citation constrained to a URL it actually fetched.", "onFail": {"text": "Serves the cached knowledge document for this topic. Older material, but every citation still points at a real fetched source.", "hard": false, "log": ["edge case: Serves the cached knowledge document for this topic. Older material, b..."]}, "ms": 1400, "io": {"in": "gaps", "out": "sources gathered"}, "add": {"ag": 1}, "log": ["Fetches real sources and synthesises a knowledge document from them, with every citation", "gaps  ->  sources gathered"]}, {"short": "Plan", "title": "Curriculum builder", "lane": "llm", "text": "Designs the session path: what you learn on day one, what has to wait until day six, and how much fits in the time you actually have.", "onFail": {"text": "Falls back to the template curriculum for this topic shape. Generic ordering, but a coherent path rather than nothing.", "hard": false, "log": ["edge case: Falls back to the template curriculum for this topic shape. Generic or..."]}, "ms": 1300, "io": {"in": "sources", "out": "phase-gated plan"}, "add": {"ag": 1}, "log": ["Designs the session path: what you learn on day one, what has to wait until day six, and how", "sources  ->  phase-gated plan"]}, {"short": "Teach", "title": "Teaching agent", "lane": "llm", "text": "Writes the actual lesson, grounded in the researched document rather than in whatever the model happens to remember.", "onFail": {"text": "Emits the lesson scaffold built straight from the knowledge document. Less fluent, still correct and still cited.", "hard": false, "log": ["edge case: Emits the lesson scaffold built straight from the knowledge document...."]}, "ms": 1400, "io": {"in": "plan step", "out": "explanation + example"}, "add": {"ag": 1}, "log": ["Writes the actual lesson, grounded in the researched document rather than in whatever the", "plan step  ->  explanation + example"]}, {"short": "Ask back", "title": "Grounded follow-ups", "lane": "llm", "text": "When you ask a question mid-lesson, a tool-calling loop retrieves evidence first and answers from it.", "onFail": {"text": "Returns the retrieved passages directly instead of a written answer. Rawer, but it never invents one.", "hard": false, "log": ["edge case: Returns the retrieved passages directly instead of a written answer. R..."]}, "ms": 1300, "io": {"in": "explanation", "out": "5 questions"}, "log": ["questions target the claim, not the vocabulary"], "add": {"ag": 1}}, {"short": "Probe", "title": "Evaluation: probe and press", "lane": "llm", "text": "Asks what you actually understood, presses when the answer is thin, and grounds its verdict in your own words plus the cited source.", "onFail": {"text": "Marks the turn unscored rather than issuing a verdict it cannot ground. A missing verdict is honest; a fabricated one is not.", "hard": false, "log": ["edge case: Marks the turn unscored rather than issuing a verdict it cannot ground..."]}, "ms": 1500, "io": {"in": "answers", "out": "follow-ups until it breaks"}, "log": ["adversarial probing: survive the follow-up", "a confident wrong answer scores worse than an unsure right one"], "add": {"ag": 2}}, {"short": "Update", "title": "Update the profile", "lane": "det", "text": "Gaps found in the probe feed back into your profile and reshape the revision queue for the days ahead.", "ms": 1200, "io": {"in": "probe results", "out": "model of the learner"}, "add": {"ag": 1}, "log": ["Gaps found in the probe feed back into your profile and reshape the revision queue for the", "probe results  ->  model of the learner"]}], "runLabel": "Start a topic", "failOnLabel": "Kill the model", "failOffLabel": "Bring the model back", "meters": [{"key": "ag", "label": "agents run"}, {"key": "fb", "label": "deterministic fallbacks"}], "title": "Start a topic"};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>

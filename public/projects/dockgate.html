@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>dockgate — Mobasshir Shakil Khan</title>
+<meta name="description" content="Runs your Docker build on your own machine before you push, so CI doesn't tell you the same bad news ten minutes later." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><a class="btn solid" href="https://www.npmjs.com/package/@mobasshir/dockgate" target="_blank" rel="noopener noreferrer">Install from npm</a><a class="btn" href="https://github.com/mobi2400/ShipCheck" target="_blank" rel="noopener noreferrer">View the code</a></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Published - npm and PyPI</div>
+  <h1>dockgate</h1>
+  <p class="plain">Runs your Docker build on your own machine before you push, so CI doesn't tell you the same bad news ten minutes later.</p>
+  <div class="tags"><span class="tag">npm + PyPI</span><span class="tag">Zero LLM calls</span><span class="tag">Pre-push hook</span><span class="tag">Node, Python, Go</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>The Docker feedback loop is miserable. You push, you wait, CI builds for eight minutes, it fails on a typo in a COPY path, and you do it again.</p><p>dockgate moves that loop onto your machine. It builds before the push, and when the build fails it explains why in plain English instead of handing you 400 lines of daemon output.</p><p>It also notices when your Dockerfile has drifted away from your codebase, which is the failure that bites weeks later rather than immediately.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Click any stage to read what it does, or press the button to walk the whole thing.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">v1 scope, written into the spec: no LLM or external AI API calls.</p>
+    <p>Every problem this tool solves is deterministic. A missing COPY path is a missing COPY path. There is no ambiguity to reason about, and no judgement call to make.</p><p>So the v1 scope says, in writing, that dockgate makes no LLM or external AI calls. It runs offline, it costs nothing, it needs no API key, and it returns the same answer every time.</p><p>I build AI systems most weeks. Knowing when not to reach for one is part of the same skill.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>3</b><span>languages supported</span></div><div class="fact"><b>2</b><span>registries: npm and PyPI</span></div><div class="fact"><b>0</b><span>LLM calls in v1</span></div><div class="fact"><b>1</b><span>command to set up</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">Node.js 20+</span><span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">Published to npm + PyPI</span><span class="chip">No AI, on purpose</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/docsguard.html">&#8592; DocsGuard</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/debateiq.html">DebateIQ &#8594;</a>
+</div>
+
+<script>window.DEMO = {"steps": [{"short": "Detect", "title": "Detect the project", "lane": "det", "text": "Works out what this repo actually is: Node, Python or Go, which port it listens on, which services it needs.", "ms": 1200, "io": {"in": "repo root", "out": "node 20 - port 8080 - postgres"}, "log": ["scanning package.json, Dockerfile, compose.yml", "runtime: node 20.11  entrypoint: server.js", "declared services: postgres:16, redis:7"], "add": {"chk": 1}}, {"short": "Hook", "title": "Pre-push hook fires", "lane": "det", "text": "You type git push. The hook intercepts before anything leaves your machine.", "onFail": {"text": "Without the gate, the push goes straight out. Everything below now happens on CI instead, several minutes from now.", "hard": false, "log": ["edge case: Without the gate, the push goes straight out. Everything below now hap..."]}, "ms": 1200, "io": {"in": "git push", "out": "pre-push hook fires"}, "log": ["hook installed at .git/hooks/pre-push", "intercepting push to origin/main", "no network calls made"], "add": {"chk": 1}}, {"short": "Build", "title": "Local docker build", "lane": "det", "text": "Runs the real build locally. Same Dockerfile, same context, same result CI would get.", "onFail": {"text": "CI starts a fresh runner, pulls the repo, and begins the same build you could have run in seconds.", "hard": false, "log": ["edge case: CI starts a fresh runner, pulls the repo, and begins the same build yo..."]}, "ms": 1700, "io": {"in": "Dockerfile", "out": "build FAILED at layer 7"}, "log": ["docker build . -t preflight:local", "layer 6/9  COPY . . ......... ok", "layer 7/9  RUN npm ci ...... exit 1"], "add": {"chk": 1}}, {"short": "Triage", "title": "Triage the failure", "lane": "det", "text": "The build fails on a COPY path that doesn't exist. dockgate says so in one sentence and points at the line, instead of printing the whole daemon log.", "onFail": {"text": "CI reports the failure eight minutes later as raw build output, in a browser tab, with no explanation of what to change.", "hard": true, "log": ["edge case: CI reports the failure eight minutes later as raw build output, in a b..."]}, "ms": 1600, "io": {"in": "142 lines of npm output", "out": "one sentence"}, "log": ["parsing build log against known failure signatures", "match: lockfile out of sync with package.json", "plain English: run npm install and commit the lockfile"], "add": {"chk": 1}}, {"short": "Drift", "title": "Check for drift", "lane": "det", "text": "On success it compares the Docker config against the codebase and warns when they've drifted apart. That's the failure nobody catches until it's expensive.", "ms": 1400, "io": {"in": "compose.yml vs code", "out": "1 drift"}, "log": ["code imports ioredis; compose declares no redis service", "flagging drift before it reaches staging"], "add": {"chk": 1}}, {"short": "Push", "title": "Push", "lane": "det", "text": "Build is green, config matches the code, the push proceeds. CI now confirms rather than discovers.", "ms": 1200, "io": {"in": "verdict", "out": "push blocked"}, "log": ["exit 1 - push refused", "nothing sent to origin", "CI never ran, so no minutes burned"], "add": {"chk": 1, "min": 9}}], "runLabel": "git push", "failOnLabel": "Skip the local gate", "failOffLabel": "Re-enable the gate", "meters": [{"key": "chk", "label": "checks run"}, {"key": "llm", "label": "model calls"}, {"key": "min", "label": "CI minutes saved"}], "title": "git push"};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>

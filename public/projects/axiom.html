@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Axiom — Mobasshir Shakil Khan</title>
+<meta name="description" content="Tournament operations for a live debate event: check-in, pairing, power matching, rooms, results, leaderboard. I ran the tab by hand first, then wrote the software that does it." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><span class="tag">Private repo &middot; hosted for the event</span></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Ran a live tournament - 104+ debaters</div>
+  <h1>Axiom</h1>
+  <p class="plain">Tournament operations for a live debate event: check-in, pairing, power matching, room allocation, results and a leaderboard. I ran the tab by hand on Tabbycat for two tournaments first. This is that job, written down as software.</p>
+  <div class="tags"><span class="tag live">In production during the event</span><span class="tag">104+ debaters</span><span class="tag">Admin-gated</span><span class="tag">No model anywhere</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>A debate tournament is a scheduling problem with an audience. Every round, the same questions have to be answered under time pressure in front of a room full of people: who is actually here, who debates whom, in which room, and who won. Get it wrong and sixty people wait while someone recalculates on a laptop.</p><p>Axiom runs that loop. Debaters check themselves in inside a time window. The system draws round one at random from whoever checked in, allocates rooms and times, takes results from an admin, and from round two on it power-matches: the unbeaten face the unbeaten. Statistics and the leaderboard fall out of the same data rather than being maintained separately.</p><p>Everything that changes state is admin-only, enforced by role rather than by a hidden URL. Every mutation goes through the API, so the state of the tournament is whatever the database says it is, not whatever is on someone's screen.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Click any stage to read what it does, or press the button to walk a full round. The second button shows what the system does when a round does not go to plan.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">Check-in is a time window, not a checkbox.</p>
+    <p>The obvious way to build check-in is a flag on a user: present, or not. It is also the way you end up pairing someone who went home an hour ago, which means an empty room, a walkover, and a round that starts late for everyone else.</p><p>So check-in is bound to a window on the round itself. Outside the window it is refused. The pairing engine draws only from people who checked in for <em>this</em> round, not from the registration list, so absence is handled before the draw rather than discovered after it.</p><p>The same instinct runs through the rest: power matching filters to debaters with zero losses rather than sorting by score and hoping, and every state-changing endpoint is behind an admin role check rather than an unlinked page.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>104+</b><span>debaters run through it</span></div><div class="fact"><b>7</b><span>data models</span></div><div class="fact"><b>0</b><span>model calls, by design</span></div><div class="fact"><b>2</b><span>tournaments tabbed by hand first</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Why it isn't public</h2>
+  <div class="stack-p"><p>The repository is private and the service is only hosted while a tournament is running. It holds real participant records - names, check-ins, results - for a society I am responsible for, so it is not left on the internet between events, and the code is not open while the same instance is reused.</p><p>What I can show is the design: the API surface above, the pairing rules, and the schema shape. If you want to walk the code, ask me and I will screen-share it.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">TypeScript</span><span class="chip">Express</span><span class="chip">Prisma</span><span class="chip">PostgreSQL</span><span class="chip">Clerk</span><span class="chip">Socket.IO</span><span class="chip">React</span><span class="chip">Vite</span><span class="chip">Winston</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/debsoc.html">&#8592; SMVIT DebSoc</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/docsguard.html">DocsGuard &#8594;</a>
+</div>
+
+<script>window.DEMO = {"steps": [{"short": "Check-in", "title": "Check in, inside the window", "lane": "det", "text": "Each round defines its own check-in window. A debater checks in for this round specifically; outside the window the API refuses. Presence is a fact about a round, not a permanent flag on a person.", "onFail": {"text": "Someone registered but never checked in. They are simply not in the eligible pool, so the draw never pairs an empty chair.", "hard": false, "log": ["edge case: Someone registered but never checked in. They are simply not in the el..."]}, "ms": 1200, "io": {"in": "104 registered", "out": "96 checked in"}, "log": ["check-in window open 09:00-09:20", "8 registrations never checked in - not eligible"], "add": {"deb": 96, "llm": 0}}, {"short": "Eligible", "title": "Preview the eligible pool", "lane": "det", "text": "Before anything is generated, an admin can preview exactly who the round will draw from. The preview is a read - it changes nothing - so it is safe to run in front of the room.", "onFail": {"text": "An odd number checked in. The preview surfaces it before pairings exist, while it is still a decision rather than an incident.", "hard": false, "log": ["edge case: An odd number checked in. The preview surfaces it before pairings exis..."]}, "ms": 1100, "io": {"in": "96 checked in", "out": "preview: 48 debates"}, "log": ["Before anything is generated, an admin can preview exactly who the round will draw from", "96 checked in  ->  preview: 48 debates"]}, {"short": "Draw", "title": "Round one: random draw", "lane": "det", "text": "The first round has no results to match on, so it is drawn at random from the checked-in pool. No seeding, no reputation, no organiser's judgement.", "onFail": {"text": "Regenerating replaces the draw for this round rather than appending to it, so a mistaken draw cannot leave two conflicting sets of pairings alive.", "hard": false, "log": ["edge case: Regenerating replaces the draw for this round rather than appending to..."]}, "ms": 1300, "io": {"in": "96 debaters", "out": "48 pairings, random"}, "log": ["The first round has no results to match on, so it is drawn at random from the checked-in pool", "96 debaters  ->  48 pairings, random"]}, {"short": "Rooms", "title": "Allocate rooms and times", "lane": "det", "text": "Every debate gets a room and a slot. This is the step that turns a list of pairings into something a person can actually walk to.", "onFail": {"text": "Fewer rooms than debates: allocation is explicit and admin-triggered, so the shortage shows up here rather than as two debates in one room.", "hard": false, "log": ["edge case: Fewer rooms than debates: allocation is explicit and admin-triggered,..."]}, "ms": 1200, "io": {"in": "48 pairings", "out": "48 rooms + slots"}, "add": {"rooms": 48}, "log": ["Every debate gets a room and a slot", "48 pairings  ->  48 rooms + slots"]}, {"short": "Debate", "title": "Debaters see their own round", "lane": "det", "text": "Each participant reads their own debates: opponent, room, time. They query the same API the admin does, scoped to themselves.", "onFail": {"text": "A participant cannot see or change anyone else's round. Scope is enforced server-side, not by hiding a link.", "hard": false, "log": ["edge case: A participant cannot see or change anyone else's round. Scope is enfor..."]}, "ms": 1100, "io": {"in": "my debates", "out": "room 12, 09:40"}, "log": ["Each participant reads their own debates: opponent, room, time", "my debates  ->  room 12, 09:40"]}, {"short": "Result", "title": "Submit the result", "lane": "det", "text": "An admin posts scores and the winner for each debate. This is the only way a result enters the system, and it is role-gated.", "onFail": {"text": "A non-admin calling the same endpoint is rejected by role, not redirected. The gate is on the server, where it cannot be bypassed by the client.", "hard": false, "log": ["edge case: A non-admin calling the same endpoint is rejected by role, not redirec..."]}, "ms": 1300, "io": {"in": "scores", "out": "48 results recorded"}, "log": ["admin-only endpoint - role checked server side"]}, {"short": "Power match", "title": "Round two: power matching", "lane": "det", "text": "From round two on, the draw is power-matched: high against high, filtered to debaters who have not yet lost. Winners meet winners, which is what makes the later rounds worth watching.", "onFail": {"text": "The filter is on losses, not on score ordering, so a debater cannot be quietly carried into the next bracket by a scoring quirk.", "hard": false, "log": ["edge case: The filter is on losses, not on score ordering, so a debater cannot be..."]}, "ms": 1400, "io": {"in": "48 results", "out": "24 unbeaten paired"}, "log": ["filter is on losses, not on score ordering"]}, {"short": "Leaderboard", "title": "Stats and leaderboard", "lane": "det", "text": "Rankings, per-round statistics and personal stats are all derived from the same records the rounds were built from - never a second, hand-kept spreadsheet that can disagree with the tournament.", "onFail": {"text": "Because the leaderboard is derived rather than stored, correcting a mis-entered result corrects the standings too. There is nothing to re-sync.", "hard": false, "log": ["edge case: Because the leaderboard is derived rather than stored, correcting a mi..."]}, "ms": 1200, "io": {"in": "all records", "out": "standings, derived"}, "log": ["Rankings, per-round statistics and personal stats are all derived from the same records the", "all records  ->  standings, derived"]}], "runLabel": "Run the round", "failOnLabel": "Show the edge cases", "failOffLabel": "Back to a normal round", "meters": [{"key": "deb", "label": "debaters checked in"}, {"key": "rooms", "label": "rooms allocated"}, {"key": "llm", "label": "model calls"}], "title": "Run the round"};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>

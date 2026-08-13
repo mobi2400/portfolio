@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DocsGuard — Mobasshir Shakil Khan</title>
+<meta name="description" content="Reads the rules you wrote in your own docs, then blocks any commit that contradicts them. And it will not accuse you of anything it cannot quote." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><a class="btn solid" href="https://www.npmjs.com/package/@mobasshirkhan/docguard" target="_blank" rel="noopener noreferrer">Install from npm</a><a class="btn" href="https://github.com/mobi2400/DocsGuard-" target="_blank" rel="noopener noreferrer">View the code</a></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Published - npm and PyPI</div>
+  <h1>DocsGuard</h1>
+  <p class="plain">Reads the rules you wrote in your own docs, then blocks any commit that contradicts them. And it will not accuse you of anything it cannot quote.</p>
+  <div class="tags"><span class="tag">338 installs a month</span><span class="tag">npm + PyPI</span><span class="tag">Pre-commit hook</span><span class="tag">Local embeddings</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>I spent months writing architecture docs. Then I watched an AI coding agent ignore every one of them, cheerfully, in a single afternoon.</p><p>Writing the rule down is not enforcement. So DocsGuard sits between the change and the repository. When you commit, it reads your markdown docs, works out which rules the change actually touches, and blocks the commit if it contradicts one.</p><p>The interesting part isn't catching violations. It's refusing to invent them.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Pick a rule from the docs and a change to the code, then run the check. Try every combination — the interesting one is the third rule with the third change.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">A finding it cannot quote is downgraded to a warning, never reported as a violation.</p>
+    <p>A model asked whether a diff violates a rule will always find something. That is what models do. Ship that and within a week your team turns the hook off, and you're worse off than before you had it.</p><p>So a finding has to cite the actual text from the retrieved doc chunk that justifies it. If it can't produce that quote, the claim is downgraded to a warning rather than reported as a violation. The tool is allowed to say <em>I noticed something but I can't back it up.</em></p><p>Try the third option in the demo above. It's a real-looking violation that the system refuses to assert, because nothing in the documentation actually supports it.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>338</b><span>installs last month</span></div><div class="fact"><b>2</b><span>registries: npm and PyPI</span></div><div class="fact"><b>1500</b><span>char doc chunks</span></div><div class="fact"><b>0</b><span>cloud embedding calls</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">Node.js</span><span class="chip">@xenova/transformers (MiniLM, local)</span><span class="chip">Groq</span><span class="chip">Husky</span><span class="chip">Published to npm + PyPI</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/codelogs.html">&#8592; CodeLogs</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/dockgate.html">dockgate &#8594;</a>
+</div>
+
+<script>window.DEMO = {"title": "Commit a change that contradicts your own docs", "runLabel": "git commit", "failOnLabel": "Take the model away", "failOffLabel": "Give the model back", "meters": [{"key": "f", "label": "findings"}, {"key": "c", "label": "with a quoted source"}, {"key": "d", "label": "downgraded"}], "steps": [{"short": "Stage", "title": "Read the staged diff", "lane": "det", "ms": 1200, "text": "The hook runs on commit, against exactly what you staged - not the working tree, not the last push.", "io": {"in": "git commit", "out": "3 files, 12 hunks"}, "log": ["pre-commit hook fired", "reading staged diff only"]}, {"short": "Embed", "title": "Embed your docs locally", "lane": "det", "ms": 1400, "text": "Your markdown is chunked and embedded with a MiniLM model that runs on your machine. No document ever leaves the repo.", "io": {"in": "docs/*.md", "out": "48 chunks embedded on-device"}, "log": ["MiniLM, local, no network", "48 chunks indexed in 140ms"], "onFail": {"text": "Embedding is local, so removing the model service changes nothing here. This stage never depended on it.", "io": {"in": "docs/*.md", "out": "48 chunks embedded on-device"}, "log": ["still local - unaffected"]}}, {"short": "Rank", "title": "Rank the docs against the diff", "lane": "det", "ms": 1300, "text": "The chunks most related to what you changed are retrieved. A rule about auth ranks high when you touch the auth middleware.", "io": {"in": "12 hunks + 48 chunks", "out": "top 5 chunks"}, "log": ["cosine rank over local vectors", "top chunk: docs/architecture.md#auth"]}, {"short": "Read", "title": "A model reads the top chunks", "lane": "llm", "ms": 1600, "text": "Only now does a model see anything, and only the retrieved chunks plus your diff. It proposes findings.", "io": {"in": "top 5 chunks + diff", "out": "3 candidate findings"}, "add": {"f": 3}, "log": ["3 candidate findings proposed"], "onFail": {"text": "No model available. Rather than guessing, the run reports what it can prove deterministically and exits clean.", "io": {"in": "top 5 chunks + diff", "out": "0 findings - model lane skipped"}, "log": ["model unreachable (429)", "skipping the model lane entirely", "no findings invented"]}}, {"short": "Cite", "title": "Demand a quoted source line", "lane": "det", "ms": 1500, "text": "Every finding has to quote the exact text from the retrieved chunk that justifies it. This is the whole product.", "io": {"in": "3 findings", "out": "2 quote a source, 1 does not"}, "add": {"c": 2}, "log": ["finding 1: quotes docs/architecture.md:41  OK", "finding 2: quotes docs/architecture.md:44  OK", "finding 3: no quotable source found"], "onFail": {"text": "With no findings to check, there is nothing to cite. The gate is still the gate - it just has nothing to stop.", "io": {"in": "0 findings", "out": "nothing to verify"}, "log": ["no findings to check"]}}, {"short": "Downgrade", "title": "Downgrade what it cannot ground", "lane": "det", "ms": 1400, "text": "The uncited finding is not dropped and not reported as a violation. It becomes a warning, clearly labelled as unproven.", "io": {"in": "1 uncited finding", "out": "downgraded to warning"}, "add": {"d": 1}, "log": ["finding 3 downgraded: WARNING (unsupported)", "a claim without a source never blocks your commit"], "onFail": {"text": "Nothing to downgrade. The failure mode of this tool is silence, never a fabricated violation.", "io": {"in": "nothing", "out": "clean exit"}, "log": ["degraded run: warnings only"]}}, {"short": "Verdict", "title": "Block, with the evidence attached", "lane": "det", "ms": 1300, "text": "Two grounded violations block the commit, each printed with the line of your own documentation it contradicts.", "io": {"in": "2 violations, 1 warning", "out": "exit 1"}, "log": ["BLOCKED: docs/architecture.md:41 says auth is middleware-only", "your diff adds an auth check inside the handler", "exit 1"], "onFail": {"text": "Degraded run exits 0. The tool would rather let a commit through than block it on something it cannot prove.", "io": {"in": "0 violations", "out": "exit 0"}, "log": ["exit 0 - nothing proven, nothing blocked"]}}]};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>

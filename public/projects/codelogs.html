@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CodeLogs — Mobasshir Shakil Khan</title>
+<meta name="description" content="A coding-practice platform that coaches you while you type, then makes you defend your answer, and never just hands you the solution." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><span class="tag">Company unnamed by choice</span></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">Microservices - event driven</div>
+  <h1>CodeLogs</h1>
+  <p class="plain">A coding-practice platform that coaches you while you type, then makes you defend your answer, and never just hands you the solution.</p>
+  <div class="tags"><span class="tag">3 services</span><span class="tag">Redis Streams</span><span class="tag">Co-built</span><span class="tag">Constrained AI</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>Every AI coding tool has the same problem in education: it will happily give a student the answer. The student feels productive and learns nothing.</p><p>CodeLogs is built around a closed loop instead: recall, challenge, submit, defend, feedback, then a session tailored to what you got wrong. The AI is a behavioural coach and a constrained evaluator. It is deliberately not an answer generator.</p><p>Under the hood it's three independent services talking over Redis Streams, each owning its own data, with a dead-letter queue for anything that fails. I wrote a little over half of it.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Click any stage to read what it does, or press the button to walk the whole thing.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">AI as a constrained evaluator, not an answer generator.</p>
+    <p>The architectural rule that shaped everything: no cross-service database writes. Each service owns its data and communicates only through events. It sounds like ceremony on a student project until the evaluation service falls over and you notice the sessions are all still intact.</p><p>The product rule mattered more. Deterministic checks run first and the model only ever layers structured feedback on top. A student can't extract the answer, because the system was never holding it.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>249</b><span>commits</span></div><div class="fact"><b>135</b><span>of them mine</span></div><div class="fact"><b>3</b><span>independent services</span></div><div class="fact"><b>4</b><span>canonical event streams</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">Next.js</span><span class="chip">Fastify</span><span class="chip">Redis Streams</span><span class="chip">Prisma</span><span class="chip">PostgreSQL</span><span class="chip">TypeScript</span><span class="chip">pnpm monorepo</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/lrnr.html">&#8592; LRNR</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/docsguard.html">DocsGuard &#8594;</a>
+</div>
+
+<script>window.DEMO = {"steps": [{"short": "Coach", "title": "Agent 1: live coaching", "lane": "llm", "text": "While you work, the coach watches behaviour rather than correctness. Stuck patterns, thrashing, long stalls. It nudges. It does not solve.", "ms": 1200, "io": {"in": "problem", "out": "hint, not answer"}, "add": {"svc": 1, "ev": 1}, "log": ["While you work, the coach watches behaviour rather than correctness", "problem  ->  hint, not answer"]}, {"short": "Submit", "title": "Session ends", "lane": "det", "text": "The session service owns the lifecycle and emits one event: session.ended. It writes to its own database and nobody else's.", "ms": 1200, "io": {"in": "solution", "out": "queued"}, "add": {"svc": 1, "ev": 1}, "log": ["The session service owns the lifecycle and emits one event: session.ended", "solution  ->  queued"]}, {"short": "Checks", "title": "Deterministic checks first", "lane": "det", "text": "The evaluation service runs the objective checks before any model is involved. Does it compile, does it pass, what's the complexity.", "ms": 1400, "io": {"in": "submission", "out": "tests + lint"}, "add": {"svc": 1, "ev": 2}, "log": ["The evaluation service runs the objective checks before any model is involved", "submission  ->  tests + lint"]}, {"short": "Evaluate", "title": "Agent 2: constrained evaluation", "lane": "llm", "text": "Only then does a model add structured feedback, layered on top of the deterministic result rather than replacing it.", "onFail": {"text": "If this consumer dies, the event is retried and then parked in the dead-letter queue. The session is still saved. Nothing is silently dropped.", "hard": false, "log": ["edge case: If this consumer dies, the event is retried and then parked in the dea..."]}, "ms": 1400, "io": {"in": "results", "out": "scored"}, "add": {"svc": 1, "ev": 1}, "log": ["Only then does a model add structured feedback, layered on top of the deterministic result", "results  ->  scored"]}, {"short": "Defend", "title": "Defend the answer", "lane": "llm", "text": "You explain why you solved it that way. Getting the right answer for the wrong reason is caught here, and only here.", "ms": 1500, "io": {"in": "score", "out": "follow-up questions"}, "log": ["you have to defend the solution you submitted"], "add": {"svc": 1, "ev": 1}}, {"short": "Profile", "title": "Agent 4: update the profile", "lane": "det", "text": "The profile service consumes evaluation.completed, updates your model of strengths and gaps, and schedules revision.", "onFail": {"text": "Profile updates land in their own stream with a dedicated DLQ, so a failure here can never corrupt an evaluation that already succeeded.", "hard": false, "log": ["edge case: Profile updates land in their own stream with a dedicated DLQ, so a fa..."]}, "ms": 1200, "io": {"in": "defence", "out": "profile updated"}, "add": {"svc": 1, "ev": 1}, "log": ["The profile service consumes evaluation.completed, updates your model of strengths and gaps,", "defence  ->  profile updated"]}, {"short": "Next", "title": "Personalised next session", "lane": "det", "text": "Tomorrow's problem set is built from what you actually got wrong, not from where you happen to be in a list.", "ms": 1100, "io": {"in": "profile", "out": "next problem chosen"}, "add": {"svc": 1, "ev": 1}, "log": ["Tomorrow's problem set is built from what you actually got wrong, not from where you happen to", "profile  ->  next problem chosen"]}], "runLabel": "End a session", "failOnLabel": "Break a consumer", "failOffLabel": "Repair the consumer", "meters": [{"key": "svc", "label": "services touched"}, {"key": "ev", "label": "events streamed"}], "title": "End a session"};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>

@@ -1,35 +1,34 @@
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+# Portfolio
 
-## FOLIO
+A dark, premium single-page developer portfolio built with **React + Vite** — inspired by the shan-portfolio and leeshark portfolio references (bold animated hero, project showcase, skills, contact).
 
-[Live Demo](https://www.linkedin.com/in/md-mobasshir-shakil-khan-8ba835326/)
-
-To cater to my goal of having my own portfolio website since 2016 🚀
-
-## How did I create this?
-
-1. UI/UX is brainstormed using inspiration from winning portfolios from awwwards. High-fidelity mockup aggregating the ideas using Figma.
-2. This project uses React for simplicity to break down sections as components. Also uses next.js to achieve SSG. SVGs have been animated using CSS.
-3. Section scrolling and reveal animations uses GSAP. Card interactions use Tilt js. The timeline section was built using JS/SVGs and animated via GSAP.
-4. Optimised animations, layer management, repaints, and re-layouts using Chrome dev tools.
-
-## How to run on local?
-
-First, run the development server:
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
+npm install
+npm run dev      # start dev server (http://localhost:5173)
+npm run build    # production build → dist/
+npm run preview  # preview the production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Make it yours
 
-## Forked Versions from Community
+All copy lives in **`src/data.js`** — edit:
 
-Vue JS implemetation by sjtuli: [filio-vue](https://github.com/sjtuli/filio-vue)
-Same template with a slightly different flavor by shubh73: [devfolio](https://github.com/shubh73/devfolio)
+- `profile` — your name, role, initials, intro, email, resume link, stats
+- `projects` — your featured work (title, description, tags, live/source links)
+- `skills` — grouped tech chips
+- `socials` — your links
 
-## A note on re-sharing
+Then update the `<title>` and meta description in `index.html`.
 
-I have been refining the project using 7+ years of my learnings. While I appreciate the beauty of open source, due credits to the project will be appreciated if you plan to re-share the template. Copyright headers with author name should be included under the forked versions as well. Happy coding :)
+## Design
+
+- **Theme:** dark premium — deep near-black background, violet→cyan gradient accents, ambient glow.
+- **Fonts:** Space Grotesk (display) + Inter (body), loaded from Google Fonts.
+- **Motion:** scroll-reveal via IntersectionObserver, hover lifts on cards/buttons. Respects `prefers-reduced-motion`.
+- **Sections:** Hero · Projects · Skills · Contact.
+
+## Deploy
+
+Works on Vercel / Netlify / GitHub Pages. Build command `npm run build`, output dir `dist`.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Regulated AI, banking — Mobasshir Shakil Khan</title>
+<meta name="description" content="Reads a bank's loan contracts against the regulator's circulars and flags the ones that break the rules, in a way a compliance officer can actually defend." />
+<link rel="icon" href="/assets/images/logo/logo.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Phudu:wght@300..900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/projects/project.css" />
+</head>
+<body>
+
+<div class="bar"><div class="wrap bar-in">
+  <a class="back" href="/#projects">&#8592; All work</a>
+  <div class="bar-links"><span class="tag">Company unnamed by choice</span></div>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow">RegTech - architecture</div>
+  <h1>Regulated AI, banking</h1>
+  <p class="plain">Reads a bank's loan contracts against the regulator's circulars and flags the ones that break the rules, in a way a compliance officer can actually defend.</p>
+  <div class="tags"><span class="tag">Architect</span><span class="tag">Compliance</span><span class="tag">Recall-gated</span><span class="tag">Company unnamed</span></div>
+</div></header>
+
+<section><div class="wrap">
+  <h2>What it does</h2>
+  <div class="stack-p"><p>When a regulator issues a new circular, a bank has to work out which of its existing contracts just became non-compliant. Today that means people reading contracts. Thousands of them.</p><p>This system does the first pass. It scans contracts against the relevant circular and routes each one green or red, with the specific obligation it matched against.</p><p>I designed the architecture, the agent harness, the retrieval layer and the specs; my collaborator built it. The company stays unnamed here, but the engineering decisions are the interesting part anyway.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>See it work</h2>
+  <p class="lede">Click any stage to read what it does, or press the button to walk the whole thing.</p>
+  <div class="sim" id="sim"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>The decision that mattered</h2>
+  <div class="callout">
+    <p class="quote">A missed non-compliant contract is the exact regulatory failure the bank is buying protection against.</p>
+    <p>The team's accuracy target was gating on false positives. I argued that was backwards, and it's the decision I'd defend in any room.</p><p>Precision measures how often you cry wolf. Recall measures how often you miss the wolf. For a bank buying protection from a regulator, a missed non-compliant contract is the whole reason the product exists. So recall became the primary gate and precision the secondary metric.</p><p>Then I added a prerequisite nobody had asked for: measure how much two human adjudicators disagree <em>before</em> comparing the AI to either of them. Human disagreement is the ceiling on any accuracy you can honestly claim. Press <strong>Optimise for precision</strong> above to see what that trade-off actually costs.</p>
+  </div>
+  <div class="facts"><div class="fact"><b>50</b><span>contracts in the gated test set</span></div><div class="fact"><b>2</b><span>independent adjudicators required</span></div><div class="fact"><b>1</b><span>gated metric: recall</span></div></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Built with</h2>
+  <div class="chips"><span class="chip">Node.js</span><span class="chip">TypeScript</span><span class="chip">RAG pipeline</span><span class="chip">Postgres</span><span class="chip">Docker</span><span class="chip">Human-in-the-loop review</span></div>
+</div></section>
+
+<div class="wrap pager">
+  <a href="/projects/debsoc.html">&#8592; SMVIT DebSoc</a>
+  <a href="/#projects">All work</a>
+  <a href="/projects/lrnr.html">LRNR &#8594;</a>
+</div>
+
+<script>window.DEMO = {"steps": [{"short": "Ingest", "title": "Ingest the circular", "lane": "det", "text": "The regulator's circular is parsed into individual obligations. Each one is a separate testable rule, not a blob of prose.", "ms": 1200, "io": {"in": "contract PDF", "out": "clauses split"}, "add": {"ctr": 1}, "log": ["The regulator's circular is parsed into individual obligations", "contract PDF  ->  clauses split"]}, {"short": "Retrieve", "title": "Find the relevant clauses", "lane": "det", "text": "For each obligation, retrieval surfaces the contract clauses most likely to be affected. Everything else is left alone.", "ms": 1400, "io": {"in": "clause", "out": "3 circular passages"}, "log": ["retrieving from the regulator circular corpus", "every passage keeps its circular number and page"], "add": {"cite": 3}}, {"short": "Judge", "title": "Judge the clause", "lane": "llm", "text": "The model decides whether the clause satisfies the obligation, and must point at the text it based that on.", "ms": 1500, "io": {"in": "clause + passages", "out": "verdict + citation"}, "log": ["The model decides whether the clause satisfies the obligation, and must point at the text it", "clause + passages  ->  verdict + citation"]}, {"short": "Route", "title": "Route green or red", "lane": "det", "text": "Contracts are routed by the findings. Red means a specific obligation is unmet, with the clause and the obligation both named.", "onFail": {"text": "Tuned for precision, the system only flags what it is sure about. Fewer false alarms. But a non-compliant contract slips through as GREEN, and that is exactly the failure the bank is paying to avoid.", "hard": true, "log": ["edge case: Tuned for precision, the system only flags what it is sure about. Fewe..."]}, "ms": 1300, "io": {"in": "verdict", "out": "RED - clause 7.2"}, "log": ["recall is the gated metric, precision is secondary"], "add": {"flag": 1}}, {"short": "Baseline", "title": "The human baseline", "lane": "det", "text": "Before any accuracy claim is trusted, two independent adjudicators label the same 50-contract set and their disagreement rate is recorded. That number is the ceiling on any score the system can honestly report.", "onFail": {"text": "Skip this and the accuracy number is meaningless. If two compliance lawyers only agree 85% of the time, a model scoring 92% against one of them is measuring noise.", "hard": true, "log": ["edge case: Skip this and the accuracy number is meaningless. If two compliance la..."]}, "ms": 1500, "io": {"in": "50 labelled contracts", "out": "human agreement 85%"}, "log": ["two independent adjudicators label the same set", "their disagreement is the ceiling on any accuracy we claim"]}, {"short": "Escalate", "title": "Escalate to a human", "lane": "det", "text": "Ambiguous cases go to a reviewer rather than being resolved by confidence alone. The reviewer sees the obligation, the clause and the reasoning together.", "ms": 1200, "io": {"in": "RED file", "out": "compliance officer queue"}, "log": ["Ambiguous cases go to a reviewer rather than being resolved by confidence alone", "RED file  ->  compliance officer queue"]}], "runLabel": "Scan a contract", "failOnLabel": "Optimise for precision", "failOffLabel": "Back to recall-gated", "meters": [{"key": "ctr", "label": "contracts scanned"}, {"key": "flag", "label": "routed red"}, {"key": "cite", "label": "circular citations"}], "title": "Scan a contract"};</script>
+<script src="/projects/sim.js"></script>
+<script src="/projects/read.js"></script>
+<script src="/projects/project.js"></script>
+</body>
+</html>
