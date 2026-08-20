@@ -484,17 +484,6 @@
     }
   );
 
-  // Download CV: no CV uploaded yet — show a centered notice that fades out.
-  $(document).on("click", "#download-cv-btn", function (e) {
-    e.preventDefault();
-    var $toast = $("#cv-toast");
-    $toast.addClass("show");
-    clearTimeout(window.__cvToastTimer);
-    window.__cvToastTimer = setTimeout(function () {
-      $toast.removeClass("show");
-    }, 2500);
-  });
-
   ////////////////////////////////////////////////////
   // 04. offcanvas Menu JS
   $(".tw-offcanvas-open-btn").on("click", function () {
